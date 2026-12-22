@@ -199,6 +199,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   main { display: flex; flex-direction: column; justify-content: center; width: 100%; padding-block: 8px; gap: clamp(10px, 2svh, 20px); }
   section { display: contents; }
   #scene { order: 1; width: min(63vw, 30svh, 305px); margin-right: 8%; }
+  body[data-view="play"] #scene { width: min(58vw, 26svh, 280px); }
   #say { left: 83%; top: 5%; max-width: min(31vw, 142px); font-size: clamp(14px, 3.8vw, 18px); border-radius: 18px; border-width: 3px; box-shadow: 0 3px var(--ink); }
   #say::after { width: 13px; height: 16px; bottom: -11px; border-width: 0 3px 3px 0; }
   #intro, #go, #controls, #best, #acts { order: 2; }
@@ -238,7 +239,9 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     #err, #priv { margin-top: 9px; }
     #face { min-height: 26svh; gap: 3px; }
     #emoji { font-size: 10svh; }
-    body[data-view="over"] #scene { width: 18svh; }
+    body[data-view="play"] #scene { width: 20svh; }
+    body[data-view="over"] main { gap: 5px; }
+    body[data-view="over"] #scene { width: 17svh; }
     #run { min-height: 52px; }
   }
 }
@@ -262,6 +265,12 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   #controls, #acts { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* A phone on its side: the results have to fit above the fold. */
+@media (orientation: landscape) and (max-height: 430px) {
+  body[data-view="over"] #pct { font-size: 64px; }
+  body[data-view="over"] #last { display: none; }
+  body[data-view="over"] #run { min-height: 48px; }
+}
 </style>
 </head>
 <body data-view="start">
