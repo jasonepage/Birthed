@@ -14,8 +14,8 @@
 // the privacy page and the row is deleted; the tile draws its colour again.
 // docs/the-wall.md section 20, decided September 11, 2026.
 //
-// Which stories: every story on an open date that has no picture yet and
-// has no subject of its own, which is the news and the submissions. A story
+// Which stories: every story holding a tile on an open date that has no
+// picture yet, because a tile is the only place one is drawn, and that has no subject of its own, which is the news and the submissions. A story
 // with a subject gets its picture from the subject's importer instead
 // (event-pictures.ts, the covers, the faces). A page read once and found to
 // carry no picture is recorded with no path, so it is not read again.
@@ -180,7 +180,7 @@ export async function run(db: Db, options: { dates?: string[]; userAgent?: strin
   const dates = options.dates ?? (await rows<{ wall_date: string }>(db, `wall_days?select=wall_date&closes_at=gt.${nowIso}&order=wall_date.asc`)).map((d) => d.wall_date);
   const report: Report = { stored: 0, none: 0, failed: 0 };
   for (const wallDate of dates) {
-    const stories = await rows<StoryRow>(db, `wall_stories?select=id,wall_date,url,outlet,subject_kind&wall_date=eq.${wallDate}&order=submitted_at.asc`);
+    const stories = await rows<StoryRow>(db, `wall_stories?select=id,wall_date,url,outlet,subject_kind&wall_date=eq.${wallDate}&status=eq.placed&order=submitted_at.asc`);
     // In batches, not one giant filter: a busy date carries hundreds of
     // stories, and every identifier in one query string is tens of kilobytes,
     // which the server refuses with a 400. A hundred at a time is well under.

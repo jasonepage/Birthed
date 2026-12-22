@@ -640,6 +640,22 @@ Render log does, and fixed in two commits.
   written at build and will not know a hive sealed after the deploy until
   the next one.
 
+### Living inside the free tier, December 21, 2026
+
+Supabase stays on the free plan: 500 megabytes of database, 1 gigabyte of
+files. It had reached 869 megabytes and 6.3 gigabytes.
+
+- **One snapshot a date.** `saveSnapshot` in `worker/src/wall/check.ts`
+  writes the new board and drops the date's older ones. Every reader asks for
+  the newest only. What it costs: how a day took shape, hour by hour, is no
+  longer kept, which the first wall migration's comment says it is.
+- **A preview picture is copied only for a story holding a tile**, after the
+  checker has handed the tiles out. Copies for stories without a tile were
+  6.0 of the 6.3 gigabytes and no page drew them. A story that wins a tile
+  gets its picture on that same tick.
+- **Remove files through the storage interface, never with SQL.** Deleting
+  the row in `storage.objects` leaves the file behind.
+
 ### The sting, October 19, 2026
 
 Nathan's spec: the board's second verb. Built the same day.

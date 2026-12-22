@@ -67,6 +67,18 @@ export async function update(db: Db, table: string, filter: string, body: unknow
   }
 }
 
+/** Deletes the rows a filter names. An empty filter is refused, because it would name every row. */
+export async function remove(db: Db, table: string, filter: string): Promise<void> {
+  if (filter === "") throw new Error(`wall: refusing to delete from ${table} with no filter`);
+  const response = await fetch(`${db.url}/rest/v1/${table}?${filter}`, {
+    method: "DELETE",
+    headers: headers(db, { Prefer: "return=minimal" }),
+  });
+  if (!response.ok) {
+    throw new Error(`wall: delete from ${table} failed with ${response.status}. ${(await response.text()).slice(0, 400)}`);
+  }
+}
+
 /** Calls a database function and returns what it returns. */
 export async function rpc<T>(db: Db, name: string, args: Record<string, unknown>): Promise<T> {
   const response = await fetch(`${db.url}/rest/v1/rpc/${name}`, {

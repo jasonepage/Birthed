@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
 import { CLAIMED_CEILING } from "../src/wall/allocator.js";
-import { checkSource, hiddenOn, settle, type DayRow, type SourceRow, type StoryRow } from "../src/wall/check.js";
+import { checkSource, hiddenOn, saveSnapshot, settle, type DayRow, type SourceRow, type StoryRow } from "../src/wall/check.js";
 import type { Fetched } from "../src/wall/page.js";
 import { HOLD_MS } from "../src/wall/pool.js";
 
@@ -342,6 +342,31 @@ test("the hidden stories are read on their own, and a read that fails hides noth
     globalThis.fetch = (async () => new Response('{"message":"column wall_stories.hidden_at does not exist"}', { status: 400 })) as typeof fetch;
     assert.deepEqual([...await hiddenOn({ url: "https://project.example", key: "k" }, "2026-10-03", (line) => said.push(line))], []);
     assert.match(said[0] ?? "", /none are skipped this run/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("a changed board is written before the date's older ones are dropped, and an unchanged one touches nothing", async () => {
+  const realFetch = globalThis.fetch;
+  const db = { url: "https://project.example", key: "k" };
+  const board = { tiles: [], overflow: ["a"], scores: {}, buried: [] };
+  const calls: string[] = [];
+  let stored: unknown[] = [{ board: { tiles: [], overflow: [] } }];
+  try {
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      calls.push(`${method} ${String(url)}`);
+      return method === "GET" ? new Response(JSON.stringify(stored), { status: 200 }) : new Response(null, { status: 204 });
+    }) as typeof fetch;
+    const snapshot = { wall_date: "2026-12-21", taken_at: "2026-12-21T10:00:00.000Z", reason: "tick" as const, board };
+    await saveSnapshot(db, snapshot);
+    assert.deepEqual(calls.map((c) => c.split(" ")[0]), ["GET", "POST", "DELETE"]);
+    assert.ok(calls[2]!.endsWith("wall_snapshots?wall_date=eq.2026-12-21&taken_at=lt.2026-12-21T10%3A00%3A00.000Z"), "only this date, only older");
+    calls.length = 0;
+    stored = [{ board }];
+    await saveSnapshot(db, snapshot);
+    assert.deepEqual(calls.map((c) => c.split(" ")[0]), ["GET"]);
   } finally {
     globalThis.fetch = realFetch;
   }

@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadConfig, loadDotEnv } from "../config.js";
 import { allocate, type Rect, type StoryInput, type Tier } from "./allocator.js";
-import { insert, rows, update, type Db } from "./db.js";
+import { insert, remove, rows, update, type Db } from "./db.js";
 import { HostSilence, fetchPage, ownerOf, pageContains, type Fetched, type OwnerRow } from "./page.js";
 import { eligibleForWall, tierFor } from "./pool.js";
 import { NEVER_CHECKED, dueForCheck, shouldRecord, summarize } from "./recheck.js";
@@ -475,6 +475,20 @@ export async function hiddenOn(db: Db, wallDate: string, log: (line: string) => 
   }
 }
 
+/**
+ * Writes a board that changed and drops the date's older ones. Every reader
+ * asks for the newest only, and keeping each hour's copy was 540 of the
+ * database's 869 megabytes. The insert lands first, so a date is never
+ * without a board.
+ */
+export async function saveSnapshot(db: Db, snapshot: Snapshot): Promise<void> {
+  const last = await rows<{ board: Snapshot["board"] }>(db,
+    `wall_snapshots?select=board&wall_date=eq.${snapshot.wall_date}&order=taken_at.desc&limit=1`);
+  if (last.length > 0 && JSON.stringify(last[0]!.board) === JSON.stringify(snapshot.board)) return;
+  await insert(db, "wall_snapshots", [snapshot]);
+  await remove(db, "wall_snapshots", `wall_date=eq.${snapshot.wall_date}&taken_at=lt.${encodeURIComponent(snapshot.taken_at)}`);
+}
+
 export async function run(db: Db, options: { now?: Date; date?: string; dry?: boolean; log?: (line: string) => void } = {}): Promise<RunReport> {
   const now = options.now ?? new Date();
   const at = now.toISOString();
@@ -576,13 +590,7 @@ export async function run(db: Db, options: { now?: Date; date?: string; dry?: bo
         // exactly as settled.
         await update(db, "wall_stories", `id=eq.${id}`, fields);
       }
-      if (settled.snapshot !== null) {
-        const last = await rows<{ board: Snapshot["board"] }>(db,
-          `wall_snapshots?select=board&wall_date=eq.${day.wall_date}&order=taken_at.desc&limit=1`);
-        if (last.length === 0 || JSON.stringify(last[0]!.board) !== JSON.stringify(settled.snapshot.board)) {
-          await insert(db, "wall_snapshots", [settled.snapshot]);
-        }
-      }
+      if (settled.snapshot !== null) await saveSnapshot(db, settled.snapshot);
     }
 
     log(`wall check ${day.wall_date}: ${sources.length} sources, ${dueCount} read, ${checks.length} check rows written, ${stories.length} stories, `

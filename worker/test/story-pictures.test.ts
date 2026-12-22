@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { pictureStory, previewPictureOf, storagePath, storiesToPicture, type StoryRow } from "../src/wall/story-pictures.js";
+import { pictureStory, previewPictureOf, run, storagePath, storiesToPicture, type StoryRow } from "../src/wall/story-pictures.js";
 import type { Db } from "../src/wall/db.js";
 
 const PAGE = "https://www.bbc.com/news/articles/c123";
@@ -39,4 +39,17 @@ test("a dry run reads the page and writes nothing; a page with no picture is sai
   const without = async () => ({ status: 200, body: `<html></html>`, finalUrl: PAGE, detail: "ok" });
   assert.equal(await pictureStory(db, story, "test", true, (l) => lines.push(l), without), "none");
   assert.ok(lines[1]!.includes("no preview picture"));
+});
+
+test("only stories holding a tile are asked for, because nothing else draws a picture", async () => {
+  const realFetch = globalThis.fetch;
+  const asked: string[] = [];
+  try {
+    globalThis.fetch = (async (url: string | URL | Request) => { asked.push(String(url)); return new Response("[]", { status: 200 }); }) as typeof fetch;
+    await run({ url: "https://project.example", key: "k" }, { dates: ["2026-12-21"], log: () => {} });
+    assert.equal(asked.length, 1);
+    assert.match(asked[0]!, /wall_stories\?.*&status=eq\.placed&/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
