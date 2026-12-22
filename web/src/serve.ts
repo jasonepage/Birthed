@@ -240,6 +240,16 @@ export function securityFor(requestPath: string, now: number = Date.now()): Reco
         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     };
   }
+  // The game: its own script and pictures it draws itself, and no connect-src
+  // at all, so the birth year typed into it has nowhere to go.
+  if (requestPath === "/unc" || requestPath.startsWith("/unc/")) {
+    return {
+      ...SECURITY,
+      "Content-Security-Policy":
+        "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline' 'self'; font-src 'self'; script-src 'unsafe-inline'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    };
+  }
   const isAdd = SCRIPTED.some(
     (path) => requestPath === path || requestPath.startsWith(`${path}/`),
   );

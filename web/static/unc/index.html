@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How unc are you?</title>
+<meta name="claude:search" content="A fast phone game. Type your birth year, then swipe left if the thing on the card is older than you or right if it is younger. A cartoon bee on a birthday cake ages and insults you when you miss. Three misses and the cake explodes and you get an unc percentage. Loud flat colors, meme style.">
+<meta name="description" content="Is it older than you? Three misses and the cake explodes.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { --bg: #FFD400; --ink: #141414; --paper: #FFFFFF; --red: #FF3B30; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); overflow: hidden; transition: background .15s;
+  font: 700 17px/1.3 "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+h1, .big, button, #name, #pct { font-family: Impact, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 900; text-transform: uppercase; line-height: .95; }
+#app {
+  height: 100%; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+#hud { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 18px; }
+#mute { background: none; border: 0; padding: 0 4px; min-width: 44px; min-height: 44px; font-size: 22px; }
+main { position: relative; display: grid; min-height: 0; }
+section { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+[hidden] { display: none !important; }
+h1 { font-size: clamp(64px, 21vw, 112px); margin: 0 0 10px; transform: rotate(-3deg); }
+p { margin: 0 0 14px; text-wrap: balance; }
+button { font-size: 26px; min-height: 60px; padding: 10px 20px; border: 4px solid var(--ink); border-radius: 16px; background: var(--ink); color: var(--paper); cursor: pointer; touch-action: manipulation; }
+button:active { transform: translateY(3px); }
+button.alt { background: var(--paper); color: var(--ink); }
+:focus-visible { outline: 4px solid var(--paper); outline-offset: 3px; }
+#year { width: 190px; font: 900 54px/1 Impact, "Avenir Next Condensed", sans-serif; text-align: center; padding: 8px; border: 4px solid var(--ink); border-radius: 16px; background: var(--paper); color: var(--ink); }
+form { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+label { font-size: 17px; }
+.small { font-size: 14px; }
+#err { min-height: 20px; margin: 0; color: #9A0000; }
+
+#card { touch-action: none; cursor: grab; width: 100%; will-change: transform; }
+#card.in { animation: slam .22s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes slam { from { transform: scale(2.2) rotate(9deg); opacity: 0; } }
+#emoji { font-size: clamp(84px, 24vh, 190px); line-height: 1.1; }
+#name { font-size: clamp(38px, 12vw, 68px); overflow-wrap: anywhere; }
+#sub { font-size: 17px; margin: 6px 0 0; }
+#reveal { min-height: 60px; margin: 6px 0 0; font-size: 20px; }
+#reveal b { display: block; font: 900 34px/1 Impact, "Avenir Next Condensed", sans-serif; }
+
+#fuse { height: 14px; border: 3px solid var(--ink); border-radius: 9px; background: var(--paper); overflow: hidden; }
+#fuse i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+footer { display: grid; gap: 10px; }
+#picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#picks button { white-space: nowrap; padding-inline: 6px; font-size: clamp(20px, 6.4vw, 28px); }
+#scene { position: relative; height: clamp(150px, 27vh, 250px); }
+#scene svg { height: 100%; width: 100%; overflow: visible; display: block; }
+#say { position: absolute; left: 0; top: 4px; max-width: 36%; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 7px 10px; font-size: 14px; line-height: 1.2; }
+#say:empty { display: none; }
+.s1, .s2, .s3 { display: none; }
+[data-age="1"] .s1, [data-age="2"] .s1, [data-age="2"] .s2, [data-age="3"] .s3 { display: block; }
+[data-age="3"] .alive { display: none; }
+.bob { animation: bob .5s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-7px); } }
+.wing { animation: flap .09s linear infinite alternate; transform-box: fill-box; transform-origin: bottom center; }
+@keyframes flap { to { transform: scaleX(.55); } }
+.shake { animation: shake .28s linear; }
+@keyframes shake { 20% { transform: translate(-9px, 5px) rotate(-1deg); } 45% { transform: translate(10px, -6px) rotate(1deg); } 70% { transform: translate(-6px, -4px); } }
+#boom { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#pct { font-size: clamp(110px, 37vw, 190px); }
+#over .big { font-size: 40px; margin-bottom: 8px; }
+#acts { display: grid; gap: 10px; width: 100%; }
+#run { font-size: 38px; min-height: 80px; }
+#pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#pair button { font-size: 20px; min-height: 52px; }
+dialog { border: 4px solid var(--ink); border-radius: 18px; padding: 14px; max-width: min(92vw, 420px); text-align: center; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-select: auto; user-select: auto; }
+@media (max-height: 620px) { #scene { height: 120px; } #emoji { font-size: 70px; } #reveal { min-height: 48px; font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span id="streak">Birthed</span><span id="lives" role="img" aria-label=""></span><button id="mute" type="button" aria-label="Sound" aria-pressed="true">🔊</button></div>
+  <main>
+    <section id="start">
+      <h1>How unc are you?</h1>
+      <p>Is it older than you? Left for older, right for younger. Three misses and the cake explodes.</p>
+      <form id="go" novalidate>
+        <label for="year">Year you were born</label>
+        <input id="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="2004" aria-describedby="err priv">
+        <p id="err" role="alert"></p>
+        <button>Prove it</button>
+        <label class="small"><input id="chill" type="checkbox"> No timer</label>
+        <p id="priv" class="small">Your year stays in this browser. It is never sent anywhere.</p>
+      </form>
+    </section>
+    <section id="play" hidden>
+      <div id="card"><div id="emoji" aria-hidden="true"></div><div id="name"></div><p id="sub"></p></div>
+      <p id="reveal" aria-live="assertive"></p>
+    </section>
+    <section id="over" hidden>
+      <div id="pct"></div><div class="big" id="rank"></div><p id="humbled"></p><p id="best" class="small"></p>
+      <div id="acts"><button id="run" type="button">Run it back</button><div id="pair"><button id="share" class="alt" type="button">Share</button><button id="redo" class="alt" type="button">Change year</button></div></div>
+    </section>
+  </main>
+  <footer>
+    <div id="scene" data-age="0">
+      <div id="say" aria-live="polite"></div>
+      <svg viewBox="0 0 400 250" role="img" aria-label="A bee standing on a birthday cake">
+        <g id="cake" stroke="#141414" stroke-width="6" stroke-linejoin="round">
+          <ellipse cx="225" cy="238" rx="150" ry="11" fill="#fff"/>
+          <path d="M95 178h260v46q0 12-12 12H107q-12 0-12-12z" fill="#8A4B22"/>
+          <path d="M95 206h260" stroke="#FFF1D6" stroke-width="10"/>
+          <path d="M89 178q0-20 20-20h232q20 0 20 20v8q0 13-13 13t-13-13q0 27-15 27t-15-27q0 14-14 14t-14-14q0 36-16 36t-16-36q0 16-15 16t-15-16q0 26-15 26t-15-26q0 13-14 13t-14-13q0 22-14 22t-14-22q0 9-10 9t-10-9z" fill="#FF7BB8"/>
+          <g id="candles" stroke-width="3"></g>
+        </g>
+        <g id="bee" stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <g class="alive"><g class="bob">
+            <g fill="#fff"><ellipse class="wing" cx="196" cy="40" rx="24" ry="40"/><ellipse class="wing" cx="250" cy="40" rx="24" ry="40"/></g>
+            <path d="M192 142v18m-10 0h11M256 142v18m0 0h11" fill="none"/>
+            <rect x="158" y="56" width="132" height="92" rx="46" fill="#FFC400"/>
+            <path d="M249 57q14 45 0 90M274 68q9 34 0 68" fill="none" stroke-width="13"/>
+            <path d="M184 59q-4-26-22-27M208 56q0-24 14-31" fill="none"/>
+            <g id="eyes"><circle cx="180" cy="90" r="22" fill="#fff"/><circle cx="221" cy="90" r="25" fill="#fff"/></g>
+            <g id="pupils" stroke="none" fill="#141414"><circle cx="184" cy="95" r="8"/><circle cx="214" cy="87" r="11"/></g>
+            <path class="mouth" d="M182 125q20 17 42-3l-4 14q-17 11-32 0z" fill="#FF3B30"/>
+            <g class="s1"><path d="M172 118q-5 45 28 57 36-10 34-58-15 11-31 10-17 1-31-9z" fill="#E4E4E4"/><path d="M187 132q14 9 30 0" fill="none"/><path d="M160 66l34-6M206 58l36 4" stroke="#E4E4E4" stroke-width="11"/></g>
+            <g class="s2"><path d="M158 88h-9M202 88h-3" fill="none"/><circle cx="180" cy="90" r="25" fill="#9ED8FF" fill-opacity=".45"/><circle cx="224" cy="90" r="27" fill="#9ED8FF" fill-opacity=".45"/><path d="M296 158V92q0-18 17-18 15 0 15 14" fill="none" stroke="#8A4B22" stroke-width="10"/></g>
+          </g></g>
+          <g class="s3"><path d="M176 158l-16-78 34-44h62l34 44-16 78z" fill="#8A4B22"/><path d="M225 62v50M205 80h40" fill="none" stroke="#FFC400" stroke-width="10"/><path d="M198 138h54" fill="none" stroke="#5E3012"/></g>
+        </g>
+      </svg>
+    </div>
+    <div id="controls" hidden><div id="fuse"><i></i></div><div id="picks" style="margin-top:10px"><button id="older" type="button">← Older</button><button id="younger" type="button">Younger →</button></div></div>
+  </footer>
+</div>
+<canvas id="boom" aria-hidden="true"></canvas>
+<dialog id="pic"><img id="shot" alt="Your unc result card"><p class="small" id="pichint">Press and hold the picture to save it.</p><div id="pair2" style="display:grid;gap:8px"><button id="copy" type="button">Copy the trash talk</button><button id="shut" class="alt" type="button">Close</button></div></dialog>
+
+<!-- Every year here was checked against Wikidata on December 21, 2026.
+     [name, emoji, what the year means, year, last year if sources disagree].
+     A card is never dealt to somebody born in its own year or between the two. -->
+<script type="application/json" id="cards">
+[["Minecraft","⛏️","the game",2009,2011],["Fortnite","🔫","the game",2017],["Roblox","🧱","the game",2006],["Among Us","🚀","the game",2018],["Pac-Man","👻","the arcade game",1980],["Super Mario Bros.","🍄","the first one",1985],["Sonic the Hedgehog","🦔","the first game",1991],["The Sims","🏠","the first game",2000],["GTA V","🚁","the game",2013],["GTA San Andreas","🚲","the game",2004],["Wii Sports","🎳","the game",2006],["Angry Birds","🐦","the first game",2009],["Flappy Bird","🐤","the game",2013],["Clash of Clans","🏰","the game",2012],["Pokémon Go","📍","the game",2016],["Candy Crush","🍬","the game",2012],["Fall Guys","🫘","the game",2020],["Wordle","🟩","the game",2021],["Doom","👹","the first game",1993],["Halo","🪖","the first game",2001],["League of Legends","🧙","the game",2009],["Geometry Dash","🔺","the game",2013],["Subway Surfers","🛹","the game",2012],["Five Nights at Freddy's","🐻","the first game",2014],["Skibidi Toilet","🚽","the series",2023],["Game Boy","🎮","the original",1989],["PlayStation","🕹️","the first one",1994],["PlayStation 2","💿","the console",2000],["Xbox","❎","the first one",2001],["Wii","🎾","the console",2006],["Nintendo Switch","🎮","the first one",2017],["Nintendo 64","🕹️","the console",1996],["Atari 2600","👾","the console",1977],["iPhone","📱","the first one",2007],["iPod","🎧","the first one",2001],["iPad","📲","the first one",2010],["AirPods","🎵","the first ones",2016],["YouTube","▶️","the site",2005],["Facebook","👍","the site",2004],["Instagram","📸","the app",2010],["Snapchat","👻","the app",2011],["Twitter","🐦","the app",2006],["Discord","💬","the app",2015],["Google","🔍","the company",1998],["Wikipedia","📚","the site",2001],["ChatGPT","🤖","the chatbot",2022],["Vine","🌿","the app, rest in peace",2013],["Reddit","👽","the site",2005],["Twitch","📺","the site",2011],["Walkman","📼","the tape player",1979],["Rubik's Cube","🧊","the puzzle",1974],["Tamagotchi","🥚","the toy",1996],["Furby","🦉","the toy",1998],["Barbie","👱‍♀️","the doll",1959],["Hot Wheels","🏎️","the toy cars",1968],["Crocs","🐊","the shoes",2002],["Monster Energy","🔋","the drink",2002],["Red Bull","🐂","the drink",1987],["Happy Meal","🍟","the kids' meal",1979],["Nutella","🍫","the spread",1964],["Shrek","🧅","the first movie",2001],["Toy Story","🤠","the first movie",1995],["Finding Nemo","🐠","the movie",2003],["Titanic","🚢","the movie",1997],["Jaws","🦈","the movie",1975],["Star Wars","⚔️","the first movie",1977],["The Lion King","🦁","the cartoon movie",1994],["Frozen","⛄","the first movie",2013],["Avatar","🔵","the first blue people movie",2009],["The Matrix","🕶️","the first movie",1999],["Cars","🚗","the first movie",2006],["Minions","🍌","their own movie",2015],["Bee Movie","🐝","cinema",2007],["Jurassic Park","🦖","the first movie",1993],["SpongeBob","🧽","the show",1999],["The Simpsons","🍩","the show",1989],["Friends","☕","the show",1994],["Family Guy","🍺","the show",1999],["Breaking Bad","🧪","the show",2008],["Stranger Things","🧇","the show",2016],["Adventure Time","🗡️","the show",2010],["Phineas and Ferb","🎢","the show",2007],["Sesame Street","🍪","the show",1969],["Peppa Pig","🐷","the show",2004],["Squid Game","🦑","the first season",2021],["Bluey","🐶","the show",2018],["Never Gonna Give You Up","🕺","the song",1987],["Gangnam Style","🐴","the song",2012],["Old Town Road","🤠","the song",2018],["All Star","⭐","the Smash Mouth song",1999],["Mr. Brightside","🎸","the song",2003],["Baby","👶","the Justin Bieber song",2010],["Despacito","🎶","the song",2017],["Bohemian Rhapsody","👑","the song",1975],["...Baby One More Time","🎤","the song",1998],["All I Want for Christmas Is You","🎄","the Mariah Carey song",1994],["Smells Like Teen Spirit","🎸","the song",1991],["Hey Ya!","📷","the song",2003],["What Does the Fox Say?","🦊","the song",2013],["Nyan Cat","🌈","the video",2011],["MrBeast","💸","the person",1998],["Billie Eilish","🖤","the person",2001],["IShowSpeed","⚽","the person",2005],["Kai Cenat","🎥","the person",2001],["Drake","🦉","the person",1986],["Taylor Swift","🫶","the person",1989],["LeBron James","🏀","the person",1984],["Zendaya","🎬","the person",1996],["Travis Scott","🌵","the person",1991],["Keanu Reeves","🏍️","the person",1964],["Danny DeVito","🥚","the person",1944],["Olivia Rodrigo","💜","the person",2003],["Timothée Chalamet","🏜️","the person",1995],["Beyoncé","🐝","the person",1981],["Snoop Dogg","🐕","the person",1971],["The Rock","🪨","the person",1972],["Tom Cruise","🏃","the person",1962],["Millie Bobby Brown","🧇","the person",2004],["Rihanna","☂️","the person",1988],["Kevin Hart","😂","the person",1979]]
+</script>
+<!-- The slang. It will be dead in a year, so it all lives here. -->
+<script type="application/json" id="talk">
+{"start":["type the year. i already know.","you look like you say 'the facebook'"],
+"hit":["ok ok","lucky","who told you","not unc yet","cooking??","hm. suspicious.","chat is this real","respectfully, how"],
+"hot":["SOMEBODY STOP THIS","you are COOKING","ate that","unc status: denied"],
+"miss":["UNC.","my back hurts because of you","that one aged me","go take your vitamins","bro needs a nap"],
+"slow":["the buffering on you","hello??","did you fall asleep in the chair"],
+"dead":["tell my larvae i love them"],
+"ranks":[[10,"Certified baby"],[25,"Still got it"],[45,"Unc in training"],[65,"Backyard grill unc"],[85,"Certified unc"],[101,"Fossil"]]}
+</script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const CARDS = JSON.parse($("cards").textContent), TALK = JSON.parse($("talk").textContent);
+  const COLORS = ["#FFD400", "#FF7BB8", "#3FC1FF", "#FF8A2B", "#B6F000", "#BFA0FF"];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  // Storage can be missing or throw. The game plays the same without it.
+  const keep = { get(k) { try { return localStorage.getItem("unc." + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("unc." + k, v); } catch { /* private window */ } } };
+
+  let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, humbled = "", open = false, ends = 0, span = 0, hiddenAt = 0, color = 0, sound = true, audio = null;
+
+  // ---- sound, all made here so there is nothing to download
+  function beep(from, to, seconds, type = "square", volume = .12, wait = 0) {
+    if (!sound) return;
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      const t = audio.currentTime + wait, o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + seconds);
+      g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.001, t + seconds);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + seconds);
+    } catch { /* no sound is still a game */ }
+  }
+
+  // ---- rules
+  const uncOf = (n) => Math.max(1, Math.round(100 * Math.pow(.93, n)));
+  const isOlder = (c) => c[3] < born;
+  const playable = (c) => born < c[3] || born > (c[4] ?? c[3]);
+  /** Easy gaps first, then closer and closer to the player's own year. */
+  function deal() {
+    if (left.length === 0) return null;
+    const wantOlder = Math.random() < .5;
+    const side = left.filter((c) => isOlder(c) === wantOlder);
+    const pool = side.length ? side : left;
+    const target = Math.max(1, 20 - hits * 1.1);
+    const near = pool.map((c) => [Math.abs(Math.abs(c[3] - born) - target) + Math.random() * 6, c]).sort((a, b) => a[0] - b[0]);
+    const chosen = near[0][1];
+    left.splice(left.indexOf(chosen), 1);
+    return chosen;
+  }
+
+  // ---- screen
+  function show(id) { for (const s of ["start", "play", "over"]) $(s).hidden = s !== id; $("controls").hidden = id !== "play"; }
+  function shake() { const a = $("app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); }
+  function candles() {
+    const n = Math.min(hits, 12);
+    $("candles").innerHTML = Array.from({ length: n }, (_, i) => {
+      const x = 106 + i * 21;
+      return `<g><rect x="${x}" y="128" width="9" height="32" fill="${COLORS[(i + 2) % 6]}"/><path d="M${x + 4.5} 106q11 12 0 19-11-7 0-19z" fill="#FFD400"/></g>`;
+    }).join("");
+  }
+  function hud() {
+    $("streak").textContent = "🔥 " + streak;
+    $("lives").textContent = "❤️".repeat(3 - misses) + "💀".repeat(misses);
+    $("lives").setAttribute("aria-label", `${3 - misses} lives left`);
+    $("scene").dataset.age = misses;
+  }
+
+  function begin() {
+    left = CARDS.filter(playable); hits = misses = streak = bestStreak = 0; humbled = "";
+    $("cake").style.visibility = ""; $("say").textContent = "";
+    candles(); hud(); show("play"); next();
+  }
+  function next() {
+    card = deal();
+    if (card === null) return finish();
+    document.body.style.background = COLORS[color = (color + 1) % COLORS.length];
+    $("emoji").textContent = card[1]; $("name").textContent = card[0]; $("sub").textContent = card[2];
+    $("reveal").textContent = "";
+    const el = $("card"); el.style.transform = ""; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    span = $("chill").checked ? Infinity : Math.max(1700, 3600 - hits * 80);
+    ends = performance.now() + span; open = true;
+    beep(120, 60, .09, "sawtooth", .1);
+    requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    if (!open) return;
+    const part = span === Infinity ? 1 : Math.max(0, (ends - now) / span);
+    $("fuse").firstElementChild.style.transform = `scaleX(${part})`;
+    if (part === 0) return answer(null);
+    requestAnimationFrame(tick);
+  }
+  /** true for older, false for younger, null for out of time. */
+  function answer(older) {
+    if (!open) return;
+    open = false;
+    const truth = isOlder(card), right = older === truth, gap = Math.abs(card[3] - born);
+    const line = `<b>${card[3]}</b>${gap} year${gap === 1 ? "" : "s"} ${truth ? "older" : "younger"} than you`;
+    $("reveal").innerHTML = (right ? "✅ " : "❌ ") + line;
+    if (older !== null && !calm) $("card").style.transform = `translateX(${older ? -26 : 26}px) rotate(${older ? -5 : 5}deg)`;
+    if (right) {
+      hits++; streak++; bestStreak = Math.max(bestStreak, streak);
+      $("say").textContent = pick(streak >= 6 ? TALK.hot : TALK.hit);
+      const f = 330 * Math.pow(1.06, Math.min(streak, 24)); beep(f, f * 1.5, .1); beep(f * 1.5, f * 2, .14, "square", .12, .08);
+      candles();
+    } else {
+      misses++; streak = 0; humbled = card[0];
+      $("say").textContent = pick(older === null ? TALK.slow : misses === 3 ? TALK.dead : TALK.miss);
+      beep(260, 45, .5, "sawtooth", .2);
+    }
+    shake(); hud();
+    if (misses === 3) { setTimeout(explode, 700); setTimeout(finish, 1900); }
+    else setTimeout(next, right ? 800 : 1700);
+  }
+
+  function explode() {
+    beep(90, 20, .9, "sawtooth", .35); beep(700, 30, .5, "square", .15); shake();
+    const box = $("scene").getBoundingClientRect();
+    $("cake").style.visibility = "hidden"; $("scene").dataset.age = 3;
+    if (calm) return;
+    const cv = $("boom"), g = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+    const bits = Array.from({ length: 130 }, () => ({ x: box.left + box.width * (.25 + Math.random() * .6), y: box.bottom - 40, vx: (Math.random() - .5) * 22, vy: -8 - Math.random() * 22, r: 5 + Math.random() * 17, c: pick(["#FF7BB8", "#8A4B22", "#FFF1D6", "#FF3B30", "#FFD400"]) }));
+    (function fly() {
+      g.clearRect(0, 0, cv.width, cv.height); let alive = false;
+      for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .8; if (b.y < cv.height + 30) alive = true; g.fillStyle = b.c; g.fillRect(b.x, b.y, b.r, b.r); }
+      if (alive) requestAnimationFrame(fly); else g.clearRect(0, 0, cv.width, cv.height);
+    })();
+  }
+
+  const rankOf = (unc) => TALK.ranks.find(([under]) => unc < under)[1];
+  function finish() {
+    open = false;
+    const unc = uncOf(hits), old = Number(keep.get("best")) || 101, record = unc < old;
+    if (record) keep.set("best", unc);
+    $("pct").textContent = unc + "%"; $("rank").textContent = rankOf(unc);
+    $("humbled").textContent = misses < 3 ? "You ran the whole deck out of cards." : `Finished off by: ${humbled}`;
+    $("best").textContent = `${hits} right. Longest streak ${bestStreak}. ${record ? "New personal best." : `Your best is ${old}%.`} Lower is younger.`;
+    show("over"); $("run").focus({ preventScroll: true });
+  }
+
+  // ---- the share card: a score and a card name, never the year or which way it was wrong
+  const words = () => `I'm ${uncOf(hits)}% unc. ${misses < 3 ? "I beat the whole deck." : `${humbled} finished me off.`} Longest streak: ${bestStreak}. How unc are you? birthed.app`;
+  async function draw() {
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 1080; cv.height = 1350;
+    const face = 'Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif';
+    const put = (text, y, size, max = 960) => { do { g.font = `900 ${size}px ${face}`; size -= 4; } while (g.measureText(text).width > max && size > 24); g.fillText(text, 540, y); };
+    g.fillStyle = document.body.style.background || "#FFD400"; g.fillRect(0, 0, 1080, 1350);
+    g.fillStyle = "#141414"; g.textAlign = "center";
+    put("HOW UNC ARE YOU?", 130, 90); put(uncOf(hits) + "% UNC", 420, 290); put(rankOf(uncOf(hits)).toUpperCase(), 530, 90);
+    const bee = document.querySelector("#scene svg").cloneNode(true);
+    const age = $("scene").dataset.age;
+    // An image has no page styles, so the ages this bee is not are taken out.
+    const on = { s1: age === "1" || age === "2", s2: age === "2", s3: age === "3", alive: age !== "3" };
+    for (const k in on) if (!on[k]) bee.querySelectorAll("." + k).forEach((e) => e.remove());
+    bee.querySelector("#cake").style.visibility = "";
+    bee.setAttribute("xmlns", "http://www.w3.org/2000/svg"); bee.setAttribute("width", 960); bee.setAttribute("height", 600);
+    const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(bee));
+    await im.decode(); g.drawImage(im, 40, 560, 960, 600);
+    put(misses < 3 ? "BEAT THE WHOLE DECK" : `FINISHED OFF BY ${humbled.toUpperCase()}`, 1240, 60); put(`LONGEST STREAK ${bestStreak}  ·  BIRTHED.APP`, 1310, 44);
+    return cv;
+  }
+  $("share").onclick = async () => {
+    const cv = await draw(), blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    const file = new File([blob], "how-unc.png", { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: words() }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    $("shot").src = cv.toDataURL("image/png"); $("copy").textContent = "Copy the trash talk"; $("pic").showModal();
+  };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(words()); $("copy").textContent = "Copied"; } catch { $("pichint").textContent = words(); } };
+  $("shut").onclick = () => $("pic").close();
+
+  // ---- input
+  $("go").onsubmit = (e) => {
+    e.preventDefault();
+    const y = Number($("year").value), max = new Date().getFullYear() - 5;
+    if (!/^\d{4}$/.test($("year").value) || y < 1920 || y > max) { $("err").textContent = `A year from 1920 to ${max}.`; return; }
+    $("err").textContent = ""; born = y; keep.set("year", y); $("year").blur(); begin();
+  };
+  $("run").onclick = begin;
+  $("redo").onclick = () => { $("cake").style.visibility = ""; hits = misses = streak = 0; candles(); hud(); $("streak").textContent = "Birthed"; $("lives").textContent = ""; show("start"); $("year").focus(); };
+  $("older").onclick = () => answer(true); $("younger").onclick = () => answer(false);
+  $("mute").onclick = () => { sound = !sound; $("mute").textContent = sound ? "🔊" : "🔇"; $("mute").setAttribute("aria-pressed", sound); };
+  addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") answer(true); if (e.key === "ArrowRight") answer(false); });
+  let from = null;
+  $("card").onpointerdown = (e) => { if (!open) return; from = e.clientX; $("card").classList.remove("in"); $("card").setPointerCapture(e.pointerId); };
+  $("card").onpointermove = (e) => { if (from === null || !open) return; const d = e.clientX - from; $("card").style.transform = `translateX(${d}px) rotate(${d / 14}deg)`; };
+  $("card").onpointerup = (e) => { if (from === null) return; const d = e.clientX - from; from = null; if (Math.abs(d) > 60) answer(d < 0); else if (open) $("card").style.transform = ""; };
+  $("card").onpointercancel = () => { from = null; if (open) $("card").style.transform = ""; };
+  // Leaving the tab stops the clock instead of costing a life.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = performance.now(); else if (open) { ends += performance.now() - hiddenAt; requestAnimationFrame(tick); } });
+
+  $("year").value = keep.get("year") ?? "";
+  $("say").textContent = pick(TALK.start);
+}
+</script>
+</body>
+</html>
