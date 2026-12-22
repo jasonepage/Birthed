@@ -12,7 +12,7 @@
 
 import { DAYS_IN_MONTH, monthName, slug } from "./model.js";
 import { hostOf } from "./facts.js";
-import { FOOT, FOOT_ADD, SITE, TESTFLIGHT_URL, escapeHtml, head, siteBar } from "./render.js";
+import { FOOT, FOOT_ADD, SITE, TESTFLIGHT_URL, UNC_DOOR, escapeHtml, head, siteBar } from "./render.js";
 
 /** Where a person can reach us. One place, so it changes in one place. */
 export const SUPPORT_EMAIL = "support@birthed.app";
@@ -134,7 +134,7 @@ ${siteBar()}
 <div class="col">
 <section class="hero">
   <div class="herotext">
-    <h1>Today's hive<img class="herobee" src="/hero/bee-signal.svg" alt="" width="320" height="220"></h1>
+    <h1>Today's hive<img class="herobee" src="/hero/bee.webp" alt="" width="192" height="240"></h1>
     <p class="lede">Three buzzes for yesterday, today and tomorrow. Make the stories that matter grow.</p>
     <p class="actions"><a class="btn play" href="/today/">Enter the live hive</a></p>
   </div>
@@ -214,6 +214,13 @@ ${sampleHive()}
   <li><b>No</b> sign up, no ads, nothing to buy</li>
 </ul>
 <p class="fine">Tap any headline to see where it came from.</p>
+</section>
+
+<section class="col how">
+<h2 class="plain">The other game</h2>
+<p class="fine flowsay">The hive asks what mattered today. The bee asks how old you are.</p>
+${UNC_DOOR}
+<p class="fine">Seven things a day, the same seven for everyone. Say whether each one is older or younger than you, and find out how unc you are.</p>
 </section>
 
 <section class="col how">

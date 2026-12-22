@@ -642,8 +642,15 @@ Render log does, and fixed in two commits.
 
 ### How unc are you, December 21, 2026
 
-A game at `/unc/`, one static file, `web/static/unc/index.html`. It touches
-nothing else on the site, no page links to it, and it carries `noindex`.
+A game at `/unc/`, one static file, `web/static/unc/index.html`.
+
+- **One site, one bee, the same day.** Play is the first link in the bar, a
+  strip on every date page and on About opens the game (`UNC_DOOR` in
+  `render.ts`), the footer and the sitemap name it, and the game's own header
+  leads back to today's hive. The game's bee is the site's bee now
+  (`/hero/bee.webp`). The bar was Today, Random and About before. The strip is
+  the one place on the hive's pages that is purple, because it is the game's
+  stage seen through a window.
 
 - **The daily seven is the product; endless is practice.** The same seven
   cards for everyone, one try, new at midnight by the reader's own calendar.

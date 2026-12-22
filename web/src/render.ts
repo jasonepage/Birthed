@@ -219,6 +219,7 @@ const STYLE = `
   color: var(--dim); font-size: 13px; line-height: 1; padding: 5px 0;
   border-bottom: 1px solid transparent;
 }
+.pill.play { color: var(--honey-lite); font-weight: 700; }
 .pill:hover { color: var(--cream); border-bottom-color: var(--day-soft, var(--honey-lite)); }
 .pill:focus-visible { outline: 2px solid var(--honey-lite); outline-offset: 3px; }
 /* The card page: the picture as wide as the column, never wider. */
@@ -235,8 +236,9 @@ img.face {
   .daybar { gap: 10px; }
   .daybar .mark { font-size: 13px; letter-spacing: 0.15em; }
   .barnav .here { min-width: 40px; font-size: 11px; }
-  .barend { gap: 10px; }
+  .barend { gap: 9px; }
   .pill { font-size: 11px; }
+  .barnav { gap: 5px; }
 }
 
 /* The opening band.
@@ -503,7 +505,11 @@ footer .sitelinks a:hover { text-decoration: underline; }
   background: var(--honey); color: var(--on-honey); font-weight: 700; text-decoration: none; font-size: 15px;
 }
 .cal { scroll-margin-top: 24px; }
-html { scroll-behavior: smooth; }
+/* The bar bleeds to 100vw, which counts the scrollbar where one takes up
+   room, so those browsers got a sideways scroll. Clip, never hidden: hidden
+   stops the bar sticking. */
+html { scroll-behavior: smooth; overflow-x: clip; }
+.uncgo { font-weight: 700; color: var(--honey-lite); white-space: nowrap; }
 .soon { display: inline-block; margin: 6px 0 0; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); font-size: 15px; }
 h2.plain { font-family: var(--serif); font-weight: 800; font-size: clamp(22px, 5vw, 28px); margin: 40px 0 8px; }
 .prose p, .prose li { color: var(--cream-2); }
@@ -926,6 +932,36 @@ p.calkey .sw.today { background: none; box-shadow: inset 0 0 0 2px ${TODAY}; }
 }
 .daybar .get:hover { color: var(--cream); border-bottom-color: var(--dimmer); }
 
+/* The door to the game: its own stage and its own bee, on the hive's page. */
+.unc {
+  display: flex; align-items: center; gap: 14px; margin: 14px 0 0; padding: 0 16px 0 12px; height: 84px; overflow: hidden;
+  border-radius: 16px; border: 1px solid var(--honey); text-decoration: none; color: #fff;
+  background:
+    radial-gradient(circle at 16% 60%, #c04bff88, transparent 46%),
+    repeating-conic-gradient(from 4deg at 16% 60%, #ffffff12 0 9deg, transparent 9deg 18deg), #5a0996;
+}
+.unc img { width: 78px; height: auto; align-self: flex-start; margin-top: 5px; flex: none; transition: transform .18s; }
+.unc span { flex: 1; min-width: 0; line-height: 1.25; font-size: 14px; text-shadow: 0 1px 3px #2a0048; }
+.unc b { display: block; font: 800 clamp(19px, 5.4vw, 25px)/1.1 var(--serif); }
+.unc i { font-style: normal; font-weight: 800; font-size: 15px; padding: 9px 18px; border-radius: 999px; background: var(--honey); color: var(--on-honey); }
+@media (max-width: 440px) {
+  .unc { gap: 9px; padding: 0 12px 0 8px; }
+  .unc img { width: 66px; margin-top: 8px; }
+  .unc b { font-size: 18px; white-space: nowrap; }
+  .unc span { font-size: 12.5px; }
+  .unc i { padding: 8px 14px; }
+}
+/* The narrowest phones keep the way to the game and drop the dice. */
+@media (max-width: 350px) {
+  .unc img { width: 52px; margin-top: 16px; }
+  .unc b { font-size: 16px; }
+  .unc i { padding: 8px 11px; font-size: 13px; }
+  .barend a[href="/random/"] { display: none; }
+}
+.unc:hover img { transform: translateY(-4px) rotate(-4deg); }
+.unc:hover i { background: var(--honey-lite); }
+.unc:focus-visible { outline: 2px solid var(--honey-lite); outline-offset: 3px; }
+
 /* The reader's own panel, injected by serve.ts for a reader who has given a
    birth year. It is the birthday payoff, so it reads warm and sits at the top. */
 .me { margin: 4px 0 26px; padding: 22px; background: var(--cell); border: 1px solid var(--line); border-radius: 16px; }
@@ -1166,7 +1202,7 @@ ${extraHead}<style>${PAGE_STYLE}</style>
 
 const CREDIT = `<p class="credit">Names, years and descriptions come from <a href="https://www.wikidata.org">Wikidata</a> under <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons Zero</a>, with credit to Wikipedia and Wikidata. Birthed is not affiliated with Wikipedia, Wikidata or the Wikimedia Foundation.</p>`;
 
-const SITELINKS = `<p class="sitelinks"><a href="/">Today</a> · <a href="/about/">About</a> · <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a></p>`;
+const SITELINKS = `<p class="sitelinks"><a href="/">Today</a> · <a href="/unc/">How unc are you?</a> · <a href="/about/">About</a> · <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a></p>`;
 
 /**
  * The footer, and the one sentence on it that is not a credit.
@@ -1280,6 +1316,7 @@ export function faceName(qid: string): string {
  */
 function barEnd(): string {
   return `<span class="barend">
+<a class="pill play" href="/unc/" title="How unc are you? Seven a day">Play</a>
 <a class="pill" href="/today/" title="Today's date">Today</a>
 <a class="pill" href="/random/" title="A random hive that has sealed">Random</a>
 <a class="pill" href="/about/" title="About Birthed">About</a>
@@ -1289,7 +1326,7 @@ function barEnd(): string {
 /**
  * The one bar, on every page: the wordmark, whatever the page puts in the
  * middle (a date stepper, or the date a hive or comb belongs to, or
- * nothing), then the five pills.
+ * nothing), then the four links. Play came first on December 21, 2026.
  */
 export function siteBar(middle: string = ""): string {
   return `<div class="daybar">
@@ -1342,6 +1379,7 @@ ${siteBar(`<span class="barnav">
 <a class="arrow" href="/${slug(next.month, next.day)}/" title="${monthName(next.month)} ${next.day}" aria-label="${monthName(next.month)} ${next.day}">&rsaquo;</a>
 </span>
 `)}
+${UNC_DOOR}
 <h1>${name}</h1>
 ${pictureRules(pictures)}
 ${wallSection(wall, name, Date.now(), { date: { month: date.month, day: date.day } })}
@@ -1349,6 +1387,9 @@ ${wallSection(wall, name, Date.now(), { date: { month: date.month, day: date.day
 <p class="signed">Made by <a href="/about/">Jason Evan Page</a>, one person. No ads, nothing for sale.</p>
 ${FOOT}`;
 }
+
+/** The way into the game, December 21, 2026: the same strip on every date. */
+export const UNC_DOOR = `<a class="unc" href="/unc/"><img src="/hero/bee.webp" alt="" width="192" height="240"><span><b>How unc are you?</b>Seven a day. Older or younger than you?</span><i>Play</i></a>`;
 
 /** Whether a hive has anything on its board: a placed tile, or one stamped false. */
 export function hasBoard(wall: WallDay | null): boolean {
@@ -1530,7 +1571,7 @@ ${FOOT}`;
  */
 export function renderSitemap(ready?: Array<{ month: number; day: number }>): string {
   const dates = ready ?? everyDate();
-  const urls = [`${SITE}/`, `${SITE}/support/`, `${SITE}/privacy/`, ...dates.map((d) => `${SITE}/${slug(d.month, d.day)}/`)];
+  const urls = [`${SITE}/`, `${SITE}/unc/`, `${SITE}/support/`, `${SITE}/privacy/`, ...dates.map((d) => `${SITE}/${slug(d.month, d.day)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `<url><loc>${url}</loc><changefreq>monthly</changefreq></url>`).join("\n")}

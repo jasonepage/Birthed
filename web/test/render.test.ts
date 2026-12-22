@@ -61,9 +61,9 @@ test("a date with no hive yet says when one opens, and is kept out of search unt
   assert.ok(html.includes('class="wall wpromise"'), "the promise of the hive");
   assert.ok(html.includes('<meta name="robots" content="noindex">'), "an empty promise is not a search result");
 });
-test("the sitemap lists the front door, support, privacy and all 366 dates", () => {
+test("the sitemap lists the front door, the game, support, privacy and all 366 dates", () => {
   const xml = renderSitemap();
-  assert.equal((xml.match(/<loc>/g) ?? []).length, 369);
+  assert.equal((xml.match(/<loc>/g) ?? []).length, 370);
   assert.ok(xml.includes("https://birthed.app/privacy/"));
   assert.ok(xml.includes("https://birthed.app/february-29/"));
 });
@@ -1017,12 +1017,12 @@ test("a date page can be moved off in both directions without reaching the foot"
   assert.ok(!html.includes('class="everyday"'));
 });
 
-test("Today, Random and About are three quiet text links", () => {
+test("Play, Today, Random and About are the bar's four links", () => {
   const html = renderDayPage(page);
   const bar = html.slice(html.indexOf('<span class="barend">'), html.indexOf("</span>\n</div>"));
   const pills = bar.match(/<a class="pill[ "]/g) ?? [];
-  assert.equal(pills.length, 3, "Random came back on October 18, 2026, for sealed hives only");
-  const words = ["Today", "Random", "About"];
+  assert.equal(pills.length, 4, "Play joined on December 21, 2026");
+  const words = ["Play", "Today", "Random", "About"];
   for (const word of words) assert.ok(bar.includes(`>${word}</a>`), `the word ${word} stays visible`);
   const at = words.map((word) => bar.indexOf(`>${word}</a>`));
   assert.deepEqual([...at].sort((a, b) => a - b), at, "the links are in one order");
@@ -1225,7 +1225,7 @@ test("the hero art is a seasoning: the bee on the About headline, the candle on 
   // from this site, never a picture behind a page. Not on a date with a
   // board beyond the small bee: the board is the page.
   const about = renderHome();
-  assert.ok(about.includes('<img class="herobee" src="/hero/bee-signal.svg" alt=""'), "the bee flies off the headline");
+  assert.ok(about.includes('<img class="herobee" src="/hero/bee.webp" alt=""'), "the bee flies off the headline");
   assert.ok(!about.includes("hero-cake") && !about.includes("<picture"), "and no banner");
   const empty = renderDayPage({ month: 3, day: 3 });
   assert.ok(empty.includes('<img class="wcandle" src="/hero/candle.svg" alt=""'), "the candle waits on the blank board");

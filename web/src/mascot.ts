@@ -8,18 +8,16 @@
 // Its own drawing, one stroke colour, the honey the rest of the hive uses.
 
 export function beeSvg(className: string = ""): string {
-  // The bee from the hero art since October 18, 2026, design/hero/parts.py,
-  // served from this site, so the image policy stays 'self'. A picture rather
-  // than inline markup: the drawing carries its own gradients, and the same
-  // ids written into a page three times would collide.
-  return `<img class="bee${className ? ` ${className}` : ""}" src="/hero/bee-signal.svg" alt="" width="320" height="220" decoding="async">`;
+  // The game's bee since December 21, 2026, so the site has one mascot and not
+  // two. Cut from design/unc/bee-0.png and served from this site.
+  return `<img class="bee${className ? ` ${className}` : ""}" src="/hero/bee.webp" alt="" width="192" height="240" decoding="async">`;
 }
 
 export const MASCOT_STYLE = `
-.bee { display: inline-block; flex: none; width: 40px; height: auto; vertical-align: -8px; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .34)); }
-.whead .bee { width: 38px; margin-right: 5px; vertical-align: -7px; }
+.bee { display: inline-block; flex: none; width: 34px; height: auto; vertical-align: -8px; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .34)); }
+.whead .bee { width: 34px; margin-right: 5px; vertical-align: -12px; }
 
-.wsaid .bee { width: 42px; margin-right: 7px; vertical-align: -9px; }
+.wsaid .bee { width: 36px; margin-right: 7px; vertical-align: -9px; }
 @keyframes beebob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(1deg); } }
 @keyframes beefly {
   0% { opacity: 0; transform: translate(-48px, -18px) rotate(-12deg) scale(.82); }
