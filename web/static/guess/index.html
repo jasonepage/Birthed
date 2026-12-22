@@ -73,6 +73,20 @@ section button { width: 100%; }
 #band i { position: absolute; inset-block: 0; background: #68ffda; border-radius: 8px; transition: left .4s, right .4s; }
 #hint { font-size: 16px; }
 #age { font-size: clamp(84px, min(30vw, 18svh), 160px); line-height: .85; color: #ffe95c; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 0 8px var(--ink); }
+#tells { display: grid; gap: 7px; }
+#tells p { background: #2c0650c9; border-radius: 14px; padding: 8px 12px; font-size: 15px; line-height: 1.2; color: #e5d0ff; }
+#tells b { display: block; color: white; font-size: 17px; }
+#judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#judge button { font-size: 21px; padding-inline: 4px; }
+#yes { grid-column: 1 / -1; }
+#mute { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; width: 46px; min-height: 46px; height: 46px; padding: 0; background: none; border: 0; box-shadow: none; color: white; font-size: 26px; }
+#mute[aria-pressed="true"] .muted, #mute[aria-pressed="false"] .waves { display: none; }
+#app { position: relative; }
+dialog { border: 4px solid var(--ink); border-radius: 24px; background: #7a1fc4; color: white; padding: 16px; width: min(92vw, 400px); text-align: center; }
+dialog[open] { display: grid; gap: 12px; }
+dialog::backdrop { background: #1a0330c9; }
+dialog img { width: 100%; border-radius: 12px; }
+dialog a { color: white; }
 #real { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #real label { grid-column: 1 / -1; font-weight: 600; }
 #mine { width: 100%; min-width: 0; text-align: center; font-size: 28px; font-weight: 700; border: 4px solid var(--ink); border-radius: 20px; background: white; }
@@ -80,14 +94,20 @@ section button { width: 100%; }
 #err:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #bee { animation: breathe 2.8s ease-in-out infinite; transform-origin: bottom; }
+  #bee.hop { animation: hop .38s; }
+  .roll #bee { animation: shake .16s infinite; }
+  .land #age { animation: land .45s; }
   @keyframes breathe { 50% { transform: scale(1.012,.984); } }
+  @keyframes hop { 42% { transform: translateY(-10%) rotate(-4deg); } 79% { transform: scale(1.06,.92); } }
+  @keyframes shake { 25%,75% { transform: translateX(-4px) rotate(-2deg); } 50% { transform: translateX(4px) rotate(2deg); } }
+  @keyframes land { 0% { transform: scale(2.1) rotate(-8deg); } 55% { transform: scale(.9); } }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-height: 830px) { #stage { height: 22svh; } main, section { gap: 10px; } }
 @media (max-height: 700px) {
   #app { padding-block: 10px; } #say { left: 100%; } #brand { font-size: 18px; } #stage { height: 82px; } main, section, #opts { gap: 7px; }
   button, #opts button { min-height: 44px; font-size: 18px; } #mine { font-size: 20px; } #age { font-size: 72px; -webkit-text-stroke-width: 4px; }
-  #pass { min-height: 34px; font-size: 15px; } h2 { font-size: 23px; } #count, #hint2 { display: none; }
+  #pass { min-height: 34px; font-size: 15px; } h2 { font-size: 23px; } #count { display: none; }
 }
 </style>
 </head>
@@ -99,10 +119,11 @@ section button { width: 100%; }
       BIRTHED
     </a>
   <main>
+    <button id="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5h1v16h-1l-5-5H2Z"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"><path class="waves" d="M15.5 8a6 6 0 0 1 0 8M19 4.5a11 11 0 0 1 0 15"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></g></svg></button>
     <div id="stage"><img id="bee" src="/unc/bee-0.webp" alt="A smug bee"><p id="say">I already know.</p></div>
     <section id="start">
       <h1>I bet I can guess your age</h1>
-      <p>Seven quick taps. Never tell me your birthday.</p>
+      <p id="intro">Seven quick taps. Never tell me your birthday.</p>
       <button id="go" type="button">Read me</button>
     </section>
     <section id="play" hidden>
@@ -114,48 +135,66 @@ section button { width: 100%; }
       <p id="hint"></p>
     </section>
     <section id="over" hidden>
-      <h2 id="lead" tabindex="-1">You are</h2>
+      <h2 id="lead" tabindex="-1"></h2>
       <p id="age"></p>
       <p id="roast"></p>
+      <div id="tells"></div>
+      <div id="judge">
+        <button id="yes" type="button">Nailed it</button>
+        <button id="younger" class="alt" type="button">I’m younger</button>
+        <button id="older" class="alt" type="button">I’m older</button>
+      </div>
       <form id="real" novalidate>
-        <label for="mine">How old are you really?</label>
+        <label for="mine">Fine. How old are you?</label>
         <input id="mine" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="err">
-        <button type="submit">Judge it</button>
+        <button type="submit">Tell it</button>
         <p id="err" role="alert"></p>
       </form>
-      <button id="share" type="button">Share</button>
-      <button id="again" class="alt" type="button">Read me again</button>
-      <p id="hint2">Your answers stay on this device.</p>
+      <button id="share" type="button">Share the damage</button>
+      <button id="again" class="alt" type="button">Read someone else</button>
     </section>
   </main>
 </div>
-<!-- A question is its words and its answers. An answer is its words and the birth years it fits. An answer with no years is everybody the others miss. -->
+<dialog id="pic" aria-label="Your card"><img id="shot" alt="Your card to share"><a id="save" download="the-bee-knows.png">Save the picture</a><button id="copy" type="button">Copy the message</button><button id="shut" class="alt" type="button">Close</button></dialog>
+<!-- A question is its words and its answers. An answer is its words, what the bee says back, and the birth years it fits. An answer with no years is everybody the other one misses. -->
 <script type="application/json" id="asks">[
-["Where was your first phone?",[["Stuck to the kitchen wall",1930,1973],["In my pocket, built like a brick",1974,1986],["A flip phone, snapped shut for drama",1987,1997],["Straight to a touchscreen",1999,2025]]],
-["How did you get music as a kid?",[["Vinyl or 8-track",1930,1967],["Taped it off the radio",1968,1983],["Burned CDs and shady downloads",1984,1997],["Just streamed it",1999,2025]]],
-["School’s out. Where are you?",[["Outside until the lights came on",1930,1980],["On AIM or MSN",1982,1994],["On Tumblr or Instagram",1995,2003],["On TikTok",2004,2025]]],
-["Which one ate your childhood?",[["Pac-Man",1962,1974],["Super Mario Bros.",1975,1988],["RuneScape or Club Penguin",1991,2003],["Roblox or Fortnite",2003,2025]]],
-["Saturday morning. What’s on?",[["Scooby-Doo, brand new",1955,1972],["He-Man or Transformers",1974,1984],["Pokémon",1986,1999],["Whatever YouTube played next",2003,2025]]],
-["Who did your homework?",[["The encyclopedia on the shelf",1930,1980],["A CD-ROM",1981,1991],["Wikipedia",1992,2005],["ChatGPT",2006,2025]]],
-["Movie night as a kid meant…",[["Whatever was on TV",1930,1969],["Rewinding a VHS",1971,1992],["A scratched DVD",1993,2004],["Arguing over what to stream",2005,2025]]],
-["Which toy did you beg for?",[["Hula hoop or Slinky",1935,1960],["Rubik’s Cube or a Cabbage Patch Kid",1966,1981],["Tamagotchi or Furby",1984,1995],["Fidget spinner or slime",2003,2016]]],
-["Where was your first profile?",[["I was already a grown adult",1930,1974],["MySpace",1978,1993],["Facebook or Instagram",1994,2004],["TikTok or Snapchat",2005,2025]]],
-["You’re lost at 18. What saves you?",[["A paper map and a gas station",1930,1977],["Printed directions",1979,1989],["The GPS stuck to the windshield",1990,1995],["My phone",1996,2025]]],
-["Where are your baby photos?",[["In a shoebox or an album",1930,1995],["In a Facebook album",2004,2011],["In somebody’s cloud",2012,2025]]],
-["Ever fixed a tape with a pencil?",[["Obviously",1950,1990],["With a what?"]]],
-["Ever blown into a game cartridge?",[["It worked every time",1972,1997],["Why would I do that"]]],
-["Did you lose the internet when someone picked up the phone?",[["MOM, GET OFF",1965,1996],["That makes no sense"]]],
-["Ever texted by pressing 7 four times for an S?",[["Could do it blind",1965,1999],["Absolutely not"]]],
-["Where did lockdown get you?",[["At work, or pretending to be",1930,1996],["In college, technically",1997,2001],["Asleep in Zoom high school",2002,2006],["On a laptop, learning fractions",2007,2017]]],
-["Do you remember New Year’s Eve 1999?",[["Yes, we feared the computers",1930,1994],["Not even a little"]]],
-["Does your back hurt for no reason?",[["I sneezed wrong once",1930,1988],["I’m made of rubber"]]],
-["Ever saved homework on a floppy disk?",[["All 1.44 megabytes of it",1966,1993],["You mean the save icon?"]]],
-["Do you still quote Vines?",[["Every single day",1991,2005],["No"]]],
-["Ever paid actual money for a ringtone?",[["And I’d do it again",1976,1998],["You could do that?"]]],
-["Is “six seven” funny?",[["6 7",2006,2018],["I need to lie down"]]],
-["Ever written a check?",[["Rent, bills, all of it",1930,1992],["Like a tick?"]]],
-["Ever used a pay phone for real?",[["Always had a quarter",1930,1991],["Only in movies"]]],
-["Taken a mirror photo with a digital camera, flash on?",[["It was my profile picture",1980,1998],["Never"]]]
+["Where was your first phone?",[["Stuck to the kitchen wall","With the long curly cord.",1930,1973],["In my pocket, built like a brick","Still has battery.",1974,1986],["A flip phone, snapped shut for drama","SNAP. Iconic.",1987,1997],["Straight to a touchscreen","Soft thumbs.",1999,2025]]],
+["How did you get music as a kid?",[["Vinyl or 8-track","It sounded warmer, I know.",1930,1967],["Taped it off the radio","And the DJ talked over it.",1968,1983],["Burned CDs and shady downloads","You killed the family PC.",1984,1997],["Just streamed it","Never suffered once.",1999,2025]]],
+["School’s out. Where are you?",[["Outside until the lights came on","Drinking from a hose.",1930,1980],["On AIM or MSN","What was your away message?",1982,1994],["On Tumblr or Instagram","Sepia everything.",1995,2003],["On TikTok","Look at me. Focus.",2004,2025]]],
+["Which one ate your childhood?",[["Pac-Man","All your quarters.",1962,1974],["Super Mario Bros.","Thumb blisters.",1975,1988],["RuneScape or Club Penguin","Did you tip the iceberg?",1991,2003],["Roblox or Fortnite","With whose credit card?",2003,2025]]],
+["Saturday morning. What’s on?",[["Scooby-Doo, brand new","Brand new. Wow.",1955,1972],["He-Man or Transformers","Those were toy ads.",1974,1984],["Pokémon","You still want to be the best.",1986,1999],["Whatever YouTube played next","Raised by autoplay.",2003,2025]]],
+["Who did your homework?",[["The encyclopedia on the shelf","Volume M was missing.",1930,1980],["A CD-ROM","Encarta scholar.",1981,1991],["Wikipedia","And you cited it.",1992,2005],["ChatGPT","It writes better than you.",2006,2025]]],
+["Movie night as a kid meant…",[["Whatever was on TV","All three channels.",1930,1969],["Rewinding a VHS","Be kind.",1971,1992],["A scratched DVD","It froze at the good part.",1993,2004],["Arguing over what to stream","Then you all fell asleep.",2005,2025]]],
+["Which toy did you beg for?",[["Hula hoop or Slinky","A wire. You had a wire.",1935,1960],["Rubik’s Cube or a Cabbage Patch Kid","You peeled the stickers.",1966,1981],["Tamagotchi or Furby","It died. Your fault.",1984,1995],["Fidget spinner or slime","It’s still in the carpet.",2003,2016]]],
+["Where was your first profile?",[["I was already a grown adult","Ma’am, this is a hive.",1930,1974],["MySpace","Who was in your top 8?",1978,1993],["Facebook or Instagram","So many Farmville requests.",1994,2003],["TikTok or Snapchat","Protect the streak.",2004,2025]]],
+["You’re lost at 18. What saves you?",[["A paper map and a gas station","Never folded it back.",1930,1977],["Printed directions","Page 2 was at home.",1979,1989],["The GPS stuck to the windshield","Recalculating.",1990,1995],["My phone","At 3 percent.",1996,2025]]],
+["Where are your baby photos?",[["In a shoebox or an album","Everyone’s eyes are red.",1930,1995],["In a Facebook album","Your aunt still likes them.",2003,2011],["In somebody’s cloud","All 9,000 of them.",2012,2025]]],
+["Where did lockdown get you?",[["At work, or pretending to be","You’re on mute.",1930,1996],["In college, technically","Expensive YouTube.",1997,2001],["Asleep in Zoom high school","Camera off. I saw.",2002,2006],["On a laptop, learning fractions","And did you?",2007,2017]]],
+["Who is Spider-Man?",[["The cartoon with the theme song","You’re humming it.",1930,1980],["Tobey Maguire","Correct. Sit down.",1982,1996],["Andrew Garfield","Brave answer.",1997,2002],["Tom Holland","He’s a baby. So are you.",2003,2025]]],
+["Pretend you’re on the phone. Your hand is…",[["Thumb and pinky out","Hello, 1996?",1930,1999],["A flat palm on my face","Oh, you’re NEW new.",2005,2025]]],
+["Something is really funny. You type…",[["LOL","Lots of love to you too.",1930,1981],["😂","I’m telling the kids.",1982,1996],["💀","Skull. Noted.",1997,2010],["Nothing. I send a sound.","I felt my wings age.",2011,2025]]],
+["Something is really good. It’s…",[["Far out","Put the lava lamp down.",1930,1961],["Rad","Nice skateboard.",1963,1982],["Lit","Nobody says that now.",1988,2002],["It ate","And left no crumbs.",2003,2025]]],
+["Shrek is…",[["A film I took my kids to","You laughed more than them.",1930,1974],["A film I saw in the theater","Somebody once told me.",1980,1995],["A DVD I wore out","Same. Same.",1996,2003],["Mostly a meme","He is a hero.",2006,2025]]],
+["Pick your boy band.",[["The Beatles","A small local group.",1930,1957],["New Kids on the Block","Hangin’ tough. Sure.",1968,1981],["Backstreet or *NSYNC","Pick one. I’ll wait.",1982,1994],["One Direction","He’s coming back. Cope.",1995,2008]]],
+["Pick your Nintendo.",[["The gray box, two buttons","Up up down down.",1970,1983],["Nintendo 64","Who invented that controller?",1984,1994],["DS or Wii","You broke a TV.",1995,2005],["Switch","The joy-con drifts.",2006,2025]]],
+["How did you pass notes in class?",[["Paper, folded into a triangle","Origami for gossip.",1930,1988],["Texts under the desk","Without looking. Respect.",1989,2001],["AirDrop or a shared doc","Evil. I love it.",2003,2025]]],
+["Who changed the channel?",[["Me. I was the remote.","Child labor.",1930,1974],["A remote we always lost","It was in the couch.",1976,2003],["What’s a channel?","I need to sit down.",2008,2025]]],
+["Did you watch the moon landing?",[["Live, on a tiny TV","WHAT. Respect.",1930,1964],["I’ve seen the clip","Sure you have."]]],
+["Ever dialed a rotary phone at home?",[["Hated numbers with a 9","Tick tick tick tick.",1930,1974],["Never","It wasn’t a toy."]]],
+["Ever rented a movie on a Friday night?",[["I can smell the carpet","Late fees. Forever.",1955,1999],["You rented movies?","From a building. Yes."]]],
+["Ever fixed a tape with a pencil?",[["Obviously","A surgeon.",1950,1990],["With a what?","Oh, sweetie."]]],
+["Ever blown into a game cartridge?",[["It worked every time","It did nothing. Ever.",1972,1997],["Why would I do that","For science."]]],
+["Lost the internet because someone picked up the phone?",[["MOM, GET OFF","The scream still echoes.",1965,1996],["That makes no sense","It really didn’t."]]],
+["Ever pressed 7 four times to type an S?",[["Could do it blind","Under a desk. In class.",1965,1999],["Absolutely not","Must be nice."]]],
+["Do you remember New Year’s Eve 1999?",[["Yes, we feared the computers","You filled the bathtub.",1930,1994],["Not even a little","Unbelievable."]]],
+["Does your back hurt for no reason?",[["I sneezed wrong once","Stretch. Please.",1930,1988],["I’m made of rubber","It’s coming for you."]]],
+["Ever saved homework on a floppy disk?",[["All 1.44 megabytes of it","One photo. That’s it.",1966,1993],["You mean the save icon?","I’m going to scream."]]],
+["Do you still quote Vines?",[["Every single day","Road work ahead?",1991,2005],["No","Missed a golden age."]]],
+["Ever paid actual money for a ringtone?",[["And I’d do it again","Was it Crazy Frog?",1976,1998],["You could do that?","For four dollars."]]],
+["Is “six seven” funny?",[["6 7","Get out of my hive.",2006,2018],["I need to lie down","Hold my wing."]]],
+["Ever written a check?",[["Rent, bills, all of it","In cursive, too.",1930,1992],["Like a tick?","Bless you."]]],
+["Ever used a pay phone for real?",[["Always had a quarter","And called collect.",1930,1991],["Only in movies","They were so sticky."]]],
+["Taken a mirror photo with a digital camera, flash on?",[["It was my profile picture","Just a white circle.",1980,1998],["Never","You missed nothing."]]]
 ]</script>
 <script>
 (() => {
@@ -168,19 +207,19 @@ section button { width: 100%; }
   // an answer raises the years it fits and lowers the rest, and no year ever
   // reaches nought, so one odd answer bends the guess and cannot break it.
   function engine(asks, thisYear, random = Math.random) {
-    const TAPS = 7, YOUNGEST = 8, OLDEST = 80;
+    const YOUNGEST = 8, OLDEST = 80;
     const ages = Array.from({length: OLDEST - YOUNGEST + 1}, (_, i) => YOUNGEST + i);
     const norm = (list) => { const sum = list.reduce((a, b) => a + b, 0); return list.map((x) => x / sum); };
     const soft = (x) => 1 / (1 + Math.exp(-x / 2.5));
     // How likely each answer is from each age. The years are estimates by hand, not measured.
     const odds = asks.map(([, answers]) => ages.map((a) => {
       const born = thisYear - a;
-      const fit = answers.map(([, from, to]) => from === undefined ? null : soft(born - from + .5) * soft(to - born + .5));
+      const fit = answers.map(([, , from, to]) => from === undefined ? null : soft(born - from + .5) * soft(to - born + .5));
       const open = fit.indexOf(null);
       if (open >= 0) { const p = .05 + .82 * fit[1 - open]; return open ? [p, 1 - p] : [1 - p, p]; }
       return norm(fit.map((f) => f + .05));
     }));
-    let belief, left, taps;
+    let belief, left, taps, limit, said, seen = new Set();
     const spread = (list) => -list.reduce((a, p) => a + (p > 0 ? p * Math.log2(p) : 0), 0);
     const after = (q, k) => belief.map((p, i) => p * odds[q][i][k]);
     const at = (share) => { let sum = 0; for (let i = 0; i < ages.length; i++) { sum += belief[i]; if (sum >= share) return ages[i]; } return OLDEST; };
@@ -188,95 +227,176 @@ section button { width: 100%; }
     function worth(q) {
       let rest = 0;
       for (let k = 0; k < asks[q][1].length; k++) {
-        const seen = after(q, k), chance = seen.reduce((a, b) => a + b, 0);
-        rest += chance * spread(seen.map((x) => x / chance));
+        const then = after(q, k), chance = then.reduce((a, b) => a + b, 0);
+        rest += chance * spread(then.map((x) => x / chance));
       }
       return spread(belief) - rest;
     }
     return {
-      TAPS, ages, odds,
+      ages, odds,
       start() {
         // Most people who play a game about being unc are 15 to 45.
-        belief = norm(ages.map((a) => Math.exp(-(((a - 27) / 20) ** 2) / 2) + .08)); left = asks.map((_, q) => q); taps = 0;
+        belief = norm(ages.map((a) => Math.exp(-(((a - 27) / 20) ** 2) / 2) + .08)); left = asks.map((_, q) => q); taps = 0; limit = 7; said = [];
       },
-      // One of the best four, so two readings are not the same seven. Null when it is time to guess.
+      // One of the best four, and one not met yet if it is nearly as good, so two readings differ. Null when it is time to guess.
       next() {
-        if (taps === TAPS || left.length === 0) return null;
-        const best = left.map((q) => [worth(q), q]).sort((a, b) => b[0] - a[0]).slice(0, 4);
-        return best[Math.floor(random() * best.length)][1];
+        if (taps === limit || left.length === 0) return null;
+        const best = left.map((q) => [worth(q) * (seen.has(q) ? .4 : 1), q]).sort((a, b) => b[0] - a[0]).slice(0, 4);
+        const q = best[Math.floor(random() * best.length)][1];
+        seen.add(q);
+        return q;
       },
-      answer(q, k) { belief = norm(after(q, k)); left = left.filter((x) => x !== q); taps++; },
+      answer(q, k) { belief = norm(after(q, k)); left = left.filter((x) => x !== q); taps++; said.push([q, k]); },
       pass(q) { left = left.filter((x) => x !== q); },
-      taps: () => taps, guess: () => at(.5), low: () => at(.1), high: () => at(.9),
+      // The guess was wrong, and which way: the other side is all but ruled out, and three more taps are asked for.
+      wrong(older) { const g = at(.5); belief = norm(belief.map((p, i) => (older ? ages[i] > g : ages[i] < g) ? p : p * .001)); limit = taps + 3; },
+      // The two answers that say this age loudest, next to how common they are across every age.
+      tells(age) {
+        const i = ages.indexOf(age);
+        const loud = ([q, k]) => odds[q][i][k] / (odds[q].reduce((a, row) => a + row[k], 0) / ages.length);
+        return [...said].sort((a, b) => loud(b) - loud(a)).slice(0, 2);
+      },
+      taps: () => taps, limit: () => limit, guess: () => at(.5), low: () => at(.1), high: () => at(.9),
     };
   }
   // engine:end
 
   const bee = engine(ASKS, THIS_YEAR);
   const ROASTS = [[13,"Does your mom know you’re on here?"],[18,"You have never waited for anything to load."],[24,"Your knees still work. Enjoy it."],[30,"You say ‘the kids’ now. I heard you."],[38,"You make a noise when you sit down."],[48,"You own a drawer of cables. Just in case."],[60,"You type with one finger and total confidence."],[99,"You remember when this was all fields."]];
-  const SAYS = ["Mm. Interesting.","Oh, one of those.","Nice posture.","I can smell the era.","Say less.","Got you now."];
-  let current, guess, truth;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A dare is the friend's number after the #, which a browser never sends to a server.
+  const dare = location.hash.match(/^#(\d{1,2})$/)?.[1];
+  if (dare) $("intro").textContent = `I called your friend ${dare}. Your turn.`;
+  let current, guess, truth, tells, rolling = 0;
 
-  function show(id) { for (const s of ["start","play","over"]) $(s).hidden = s !== id; }
+  let audio, sound = true;
+  function beep(from, to, seconds, type = "square", volume = .07) {
+    if (!sound) return;
+    try {
+      audio ??= new AudioContext(); audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + seconds);
+      g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.001, t + seconds);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + seconds);
+    } catch { /* No sound is no reason to stop. */ }
+  }
+  $("mute").onclick = () => { sound = !sound; $("mute").setAttribute("aria-pressed", sound); beep(440, 660, .12, "sine"); };
+
+  const say = (line) => { $("say").textContent = line; };
+  const face = (age) => { const src = `/unc/bee-${age < 28 ? 0 : age < 45 ? 1 : 2}.webp`; if (!$("bee").src.endsWith(src)) $("bee").src = src; };
+  function hop() { $("bee").classList.remove("hop"); void $("bee").offsetWidth; $("bee").classList.add("hop"); }
+  function show(id) { for (const x of ["start","play","over"]) $(x).hidden = x !== id; }
   function deal() {
     current = bee.next();
     if (current === null) return finish();
     const [words, answers] = ASKS[current];
-    $("count").textContent = `${bee.taps() + 1} of ${bee.TAPS}`;
+    $("count").textContent = `${bee.taps() + 1} of ${bee.limit()}`;
     $("ask").textContent = words;
-    $("opts").replaceChildren(...answers.map(([label], k) => {
+    $("opts").replaceChildren(...answers.map(([label, back], k) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "alt"; b.textContent = label;
-      b.onclick = () => { bee.answer(current, k); $("say").textContent = SAYS[(bee.taps() - 1) % SAYS.length]; deal(); };
+      b.onclick = () => { bee.answer(current, k); say(back); hop(); beep(320, 520, .09); face(bee.guess()); deal(); };
       return b;
     }));
-    const low = bee.low(), high = bee.high(), all = bee.ages, span = all.at(-1) - all[0];
-    $("band").firstElementChild.style.left = `${(low - all[0]) / span * 100}%`;
-    $("band").firstElementChild.style.right = `${(all.at(-1) - high) / span * 100}%`;
-    $("hint").textContent = bee.taps() === 0 ? "I know nothing. Yet." : `You’re somewhere between ${low} and ${high}.`;
+    const low = bee.low(), high = bee.high(), all = bee.ages, span = all.at(-1) - all[0], bar = $("band").firstElementChild.style;
+    bar.left = `${(low - all[0]) / span * 100}%`; bar.right = `${(all.at(-1) - high) / span * 100}%`;
+    // The numbers stop once they would give the ending away.
+    $("hint").textContent = bee.taps() === 0 ? "I know nothing. Yet." : bee.taps() < 5 ? `You’re somewhere between ${low} and ${high}.` : "Oh, I’ve got you.";
     $("ask").focus({preventScroll: true});
   }
   function finish() {
     truth = null; show("over");
-    $("real").hidden = false; $("mine").value = ""; $("err").textContent = "";
+    for (const id of ["tells","judge","real","share","again"]) $(id).hidden = true;
+    $("mine").value = $("err").textContent = $("roast").textContent = "";
+    document.body.classList.remove("land");
     if (bee.taps() === 0) {
-      guess = null; $("lead").textContent = "You passed on everything."; $("age").textContent = "?"; $("roast").textContent = "That is an unc move.";
-      $("say").textContent = "Coward."; $("real").hidden = true; $("share").hidden = true;
-    } else {
-      guess = bee.guess(); $("share").hidden = false;
-      $("lead").textContent = "You are"; $("age").textContent = guess;
-      $("roast").textContent = ROASTS.find(([to]) => guess <= to)[1];
-      $("say").textContent = "Tell me I’m wrong.";
-      $("bee").src = `/unc/bee-${guess < 28 ? 0 : guess < 45 ? 1 : 2}.webp`;
+      $("lead").textContent = "You passed on everything."; $("age").textContent = "?"; $("roast").textContent = "That is an unc move.";
+      say("Coward."); $("again").hidden = false; return;
     }
-    $("lead").focus({preventScroll: true});
+    guess = bee.guess(); tells = bee.tells(guess);
+    $("lead").textContent = "You are…"; say("Hold still."); $("lead").focus({preventScroll: true});
+    if (still) return land();
+    // Run through the ages, slowing down, and stop on the guess.
+    const turn = ++rolling, steps = 22; document.body.classList.add("roll");
+    (function tick(n) {
+      if (turn !== rolling) return;
+      if (n === steps) return land();
+      $("age").textContent = 8 + (guess * 7 + n * 13) % 70; beep(200 + n * 22, 200 + n * 22, .04);
+      setTimeout(tick, 35 + n * n * .55, n + 1);
+    })(0);
   }
-  function words() {
-    const line = truth === null ? `A bee guessed I’m ${guess}.`
-      : truth === guess ? `A bee guessed my exact age. ${guess}. I’m scared.`
-      : `A bee guessed I’m ${guess}. I’m ${truth} ${guess > truth ? "💀" : "😎"}`;
-    return `${line}\nLet it read you: https://birthed.app/guess/`;
+  function land() {
+    document.body.classList.remove("roll"); document.body.classList.add("land");
+    $("lead").textContent = bee.limit() > 7 ? "Okay. You are" : "You are"; $("age").textContent = guess; face(guess); hop(); beep(180, 720, .35, "sawtooth");
+    $("roast").textContent = ROASTS.find(([to]) => guess <= to)[1]; say("Well?");
+    $("tells").replaceChildren(...tells.map(([q, k], i) => {
+      const p = document.createElement("p"), b = document.createElement("b");
+      b.textContent = ASKS[q][1][k][0]; p.append(i ? "Also this. " : "What snitched on you. ", ASKS[q][0], b); return p;
+    }));
+    $("tells").hidden = $("judge").hidden = false;
   }
-  $("go").onclick = $("again").onclick = () => {
-    bee.start(); $("bee").src = "/unc/bee-0.webp"; $("say").textContent = "Be honest."; $("share").textContent = "Share"; show("play"); deal();
+  function settle(age, lead, roast, line) {
+    truth = age; $("lead").textContent = lead; $("roast").textContent = roast; say(line);
+    $("judge").hidden = $("real").hidden = true; $("share").hidden = $("again").hidden = false; $("lead").focus({preventScroll: true});
+  }
+  $("yes").onclick = () => { beep(520, 1040, .3, "sine", .12); settle(guess, "NAILED IT", "I have been in your walls.", "Too easy."); };
+  $("younger").onclick = $("older").onclick = (e) => {
+    beep(300, 90, .3, "sawtooth");
+    if (bee.limit() === 7) { bee.wrong(e.target === $("older")); say("Three more. Now."); show("play"); return deal(); }
+    $("judge").hidden = $("tells").hidden = true; $("real").hidden = false; say("You’re lying."); $("mine").focus();
   };
-  $("pass").onclick = () => { bee.pass(current); $("say").textContent = "Fine. Next."; deal(); };
   $("real").onsubmit = (e) => {
     e.preventDefault();
     const n = Number($("mine").value);
     if (!/^\d{1,2}$/.test($("mine").value) || n < 5) { $("err").textContent = "Enter an age from 5 to 99."; $("mine").focus(); return; }
-    truth = n; const off = Math.abs(guess - n);
-    $("lead").textContent = off === 0 ? "NAILED IT" : `Off by ${off}. You’re ${n}.`;
-    $("roast").textContent = off === 0 ? "I have been in your walls." : off <= 3 ? "Close enough. I’m a bee." : guess > n ? "You answer like a much older person." : "Suspiciously young at heart.";
-    $("say").textContent = off <= 3 ? "Too easy." : "You lied to me.";
-    $("real").hidden = true; $("lead").focus({preventScroll: true});
+    $("mine").blur(); $("tells").hidden = false; const off = Math.abs(guess - n);
+    settle(n, off === 0 ? "SO I NAILED IT" : `Off by ${off}. You’re ${n}.`,
+      off === 0 ? "You really tried to hide that." : off <= 3 ? "Close enough. I’m a bee." : guess > n ? "You answer like a much older person." : "Suspiciously young at heart.",
+      off <= 3 ? "I’ll take it." : "Weirdo.");
   };
+  function words() {
+    const line = truth === guess ? `A bee guessed my exact age. ${guess}. I’m scared.` : `A bee guessed I’m ${guess}. I’m ${truth} ${guess > truth ? "💀" : "😎"}`;
+    return `${line}\nLet it read you: https://birthed.app/guess/#${guess}`;
+  }
+  // The card, drawn from what is already on the page.
+  function draw() {
+    const cv = document.createElement("canvas"), W = cv.width = cv.height = 1080, c = cv.getContext("2d");
+    const glow = c.createRadialGradient(W/2, 420, 40, W/2, 480, 820);
+    glow.addColorStop(0, "#b13cff"); glow.addColorStop(1, "#4b0785"); c.fillStyle = glow; c.fillRect(0, 0, W, W);
+    c.save(); c.translate(W/2, 430); c.fillStyle = "#ffffff12";
+    for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(-90, -1200); c.lineTo(90, -1200); c.fill(); }
+    c.restore();
+    c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = "#250d36";
+    const put = (text, x, y, size, color, room, edge = size / 5) => {
+      do { c.font = `700 ${size}px Fredoka, sans-serif`; size -= 2; } while (c.measureText(text).width > room);
+      c.fillStyle = color; if (edge) { c.lineWidth = edge; c.strokeText(text, x, y + edge / 4); } c.fillText(text, x, y);
+    };
+    const img = $("bee"), h = 540, w = h * img.naturalWidth / img.naturalHeight;
+    if (img.naturalWidth) c.drawImage(img, 285 - w / 2, 180, w, h);
+    put(truth === guess ? "THE BEE GOT ME" : "A BEE SAYS I’M", W/2, 125, 92, "white", 980);
+    put(String(guess), 765, 550, 400, "#ffe95c", 520, 44);
+    put(truth === guess ? "Exactly right. Help." : `I’m ${truth}.`, 765, 680, 76, "white", 540);
+    c.fillStyle = "#250d36d9"; c.beginPath(); c.roundRect(50, 760, 980, 190, 36); c.fill();
+    put(`What snitched: ${ASKS[tells[0][0]][0]}`, W/2, 830, 38, "#d9b8ff", 920, 0);
+    put(`“${ASKS[tells[0][0]][1][tells[0][1]][0]}”`, W/2, 905, 56, "white", 920, 0);
+    put("birthed.app/guess", W/2, 1030, 52, "#ffe95c", 900);
+    return cv;
+  }
   $("share").onclick = async () => {
-    try { if (navigator.share) { await navigator.share({text: words()}); return; } }
-    catch (err) { if (err.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(words()); $("share").textContent = "Copied!"; }
-    catch { $("roast").textContent = words(); }
+    const cv = draw(); $("shot").src = $("save").href = cv.toDataURL("image/png");
+    try {
+      const file = new File([await new Promise((ok) => cv.toBlob(ok, "image/png"))], "the-bee-knows.png", {type: "image/png"});
+      if (navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], text: words()}); return; }
+    } catch (err) { if (err.name === "AbortError") return; }
+    $("copy").textContent = "Copy the message"; $("pic").showModal();
   };
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(words()); $("copy").textContent = "Copied!"; }
+    catch { $("copy").textContent = "Your browser said no"; }
+  };
+  $("shut").onclick = () => $("pic").close();
+  $("go").onclick = $("again").onclick = () => { rolling++; bee.start(); face(0); say("Be honest."); beep(440, 660, .12); show("play"); deal(); };
+  $("pass").onclick = () => { bee.pass(current); say("Fine. Next."); beep(260, 200, .08); deal(); };
 })();
 </script>
 </body>

@@ -6,12 +6,12 @@ import { renderPrivacy } from "../src/pages.js";
 import { redirectFor, securityFor } from "../src/serve.js";
 
 const html = readFileSync("static/guess/index.html", "utf8");
-type Ask = [string, Array<[string, number?, number?]>];
+type Ask = [string, Array<[string, string, number?, number?]>];
 const asks = JSON.parse(html.match(/id="asks">([\s\S]*?)<\/script>/)![1]!) as Ask[];
 interface Bee {
-  TAPS: number; ages: number[]; odds: number[][][];
+  ages: number[]; odds: number[][][];
   start(): void; next(): number | null; answer(q: number, k: number): void; pass(q: number): void;
-  taps(): number; guess(): number; low(): number; high(): number;
+  taps(): number; limit(): number; wrong(older: boolean): void; tells(age: number): Array<[number, number]>; guess(): number; low(): number; high(): number;
 }
 const engine = new Function(`${html.match(/\/\/ engine:start([\s\S]*?)\/\/ engine:end/)![1]}; return engine;`)() as (a: Ask[], y: number, r?: () => number) => Bee;
 /** A repeatable stand in for Math.random. */
@@ -29,9 +29,9 @@ test("the guessing page runs its script, sends nothing, and the privacy page say
 
 test("every question has answers the engine can read", () => {
   for (const [words, answers] of asks) {
-    const open = answers.filter((a) => a.length === 1).length;
-    assert.ok(open === 0 ? answers.length >= 3 : answers.length === 2 && open === 1, words);
-    for (const [label, from, to] of answers) assert.ok(label && (from === undefined || from < to!), words);
+    const open = answers.filter((a) => a.length === 2).length;
+    assert.ok(open === 0 ? answers.length >= 2 : answers.length === 2 && open === 1, words);
+    for (const [label, back, from, to] of answers) assert.ok(label && back && back.length <= 30 && (from === undefined || from < to!), words);
   }
   for (const row of engine(asks, 2026).odds.flat()) assert.ok(Math.abs(row.reduce((a, b) => a + b, 0) - 1) < 1e-9 && row.every((p) => p > 0));
 });
@@ -57,5 +57,20 @@ test("someone who answers like their age is guessed close, at every age", () => 
     }
     assert.equal(bee.taps(), 7);
     assert.ok(Math.abs(bee.guess() - age) <= 8, `${age} was guessed ${bee.guess()}`);
+  }
+});
+
+test("told it is wrong and which way, it guesses again on that side after three more", () => {
+  for (const older of [true, false]) for (let seed = 1; seed <= 20; seed++) {
+    const bee = engine(asks, 2026, dice(seed * 77));
+    bee.start();
+    for (let q = bee.next(); q !== null; q = bee.next()) bee.answer(q, 1);
+    const first = bee.guess();
+    assert.equal(bee.tells(first).length, 2);
+    bee.wrong(older);
+    assert.equal(bee.limit(), 10);
+    for (let q = bee.next(); q !== null; q = bee.next()) bee.answer(q, 1);
+    assert.equal(bee.taps(), 10);
+    assert.ok(older ? bee.guess() > first : bee.guess() < first, `${first} then ${bee.guess()}`);
   }
 });

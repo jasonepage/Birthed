@@ -667,7 +667,8 @@ A game at `/unc/`, one static file, `web/static/unc/index.html`.
 - **A second game on trial at `/guess/`: the bee guesses your age.** Jason's
   idea, the same night. Seven taps, a belief over every age from 8 to 80, and
   the question that settles the most asked next. A pass changes nothing and
-  costs no tap. The years on each answer are estimates by hand, not measured.
+  costs no tap. Told it is wrong and which way, it asks three more and guesses
+  again, once. The result names the answers that gave the reader away. The years on each answer are estimates by hand, not measured.
   Nothing is saved or sent. Linked from nowhere until it is compared with the
   front page.
 - **The daily seven is the product; endless is practice.** The same seven
