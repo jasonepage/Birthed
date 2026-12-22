@@ -662,6 +662,8 @@ A game at `/unc/`, one static file, `web/static/unc/index.html`.
   the one place on the hive's pages that is purple, because it is the game's
   stage seen through a window.
 
+- **The start screen has one box and one button.** The clock is not optional,
+  Jason's call, and endless is offered only after the daily.
 - **The daily seven is the product; endless is practice.** The same seven
   cards for everyone, one try, new at midnight by the reader's own calendar.
   A card from the reader's own birth year has no answer, so the next one in
