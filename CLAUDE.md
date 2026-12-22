@@ -664,6 +664,12 @@ A game at `/unc/`, one static file, `web/static/unc/index.html`.
 
 - **The start screen has one box and one button.** The clock is not optional,
   Jason's call, and endless is offered only after the daily.
+- **A second game on trial at `/guess/`: the bee guesses your age.** Jason's
+  idea, the same night. Seven taps, a belief over every age from 8 to 80, and
+  the question that settles the most asked next. A pass changes nothing and
+  costs no tap. The years on each answer are estimates by hand, not measured.
+  Nothing is saved or sent. Linked from nowhere until it is compared with the
+  front page.
 - **The daily seven is the product; endless is practice.** The same seven
   cards for everyone, one try, new at midnight by the reader's own calendar.
   A card from the reader's own birth year has no answer, so the next one in

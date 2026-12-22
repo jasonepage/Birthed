@@ -243,8 +243,9 @@ export function securityFor(requestPath: string, now: number = Date.now()): Reco
     };
   }
   // The game: its own script and pictures it draws itself, and no connect-src
-  // at all, so the birth year typed into it has nowhere to go.
-  if (requestPath === "/unc" || requestPath.startsWith("/unc/")) {
+  // at all, so the birth year typed into it has nowhere to go. The bee that
+  // guesses an age, at /guess/, lives under the same rule.
+  if (/^\/(unc|guess)(\/|$)/.test(requestPath)) {
     return {
       ...SECURITY,
       "Content-Security-Policy":
@@ -445,7 +446,7 @@ export function redirectFor(
   sealed: ReadonlyArray<SealedHive> = [],
 ): string | null {
   // Keep the game's relative image and font URLs inside its directory.
-  if (requestPath === "/unc") return "/unc/";
+  if (requestPath === "/unc" || requestPath === "/guess") return `${requestPath}/`;
   const path = requestPath.length > 1 && requestPath.endsWith("/")
     ? requestPath.slice(0, -1)
     : requestPath;
