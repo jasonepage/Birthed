@@ -175,6 +175,30 @@ test("a project without the wall tables yet is an empty wall, not a failed build
   }
 });
 
+test("the big tables are paged by id, never by an offset, and the stories come back in the order they were filed", async () => {
+  const real = globalThis.fetch;
+  const asked: string[] = [];
+  const row = (n: number) => ({ id: String(n).padStart(4, "0"), wall_date: "2026-12-21", submitted_at: new Date(Date.UTC(2026, 11, 21) - n * 1000).toISOString() });
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    asked.push(url);
+    if (url.includes("/wall_days?")) return new Response(JSON.stringify([{ wall_date: "2026-12-21" }]), { status: 200 });
+    if (!url.includes("/wall_stories?")) return new Response("[]", { status: 200 });
+    return new Response(JSON.stringify(url.includes("id=gt.0999") ? [row(1000)] : Array.from({ length: 1000 }, (_, n) => row(n))), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const [only] = await fetchWall("https://example.invalid", "key");
+    assert.equal(only!.stories.length, 1001);
+    assert.equal(only!.stories[0]!.id, "1000", "the earliest filed is first, whatever its id");
+    for (const table of ["wall_stories", "wall_sources", "wall_checks"]) {
+      const calls = asked.filter((u) => u.includes(`/${table}?`));
+      assert.ok(calls.length > 0 && calls.every((u) => !u.includes("offset=")), table);
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("a wall that exists and cannot be read still fails the build", async () => {
   const real = globalThis.fetch;
   globalThis.fetch = (async () => new Response("", { status: 500 })) as typeof fetch;

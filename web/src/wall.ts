@@ -231,6 +231,29 @@ async function rows<T>(url: string, key: string, path: string): Promise<T[]> {
   }
 }
 
+/**
+ * A big table read whole, in id order. Each page starts after the last id
+ * rather than at an offset, so the database never sorts or walks the rows
+ * already read: the December 21, 2026 deploy failed when an offset read of
+ * 302,000 checks passed the statement timeout.
+ */
+async function rowsById<T extends { id: string | number }>(url: string, key: string, path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let after = ""; ; after = `&id=gt.${out[out.length - 1]!.id}`) {
+    const response = await fetch(`${url}/rest/v1/${path}&order=id.asc&limit=1000${after}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`wall: ${path} failed with ${response.status}`);
+    const page = (await response.json()) as T[];
+    out.push(...page);
+    if (page.length < 1000) return out;
+  }
+}
+
+/** Orders two rows by a time and then by id, the order the database used to answer in. */
+const byTime = (at: string, bt: string, a: { id: string }, b: { id: string }): number =>
+  at < bt ? -1 : at > bt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+
 interface DayRow { wall_date: string; opens_at: string; live_at: string; closes_at: string; closed_at: string | null }
 interface StoryRow {
   id: string; wall_date: string; submitted_at: string; headline: string; url: string; outlet: string;
@@ -256,12 +279,14 @@ interface CheckRow {
 export async function fetchWall(url: string, key: string): Promise<WallDay[]> {
   const days = await rows<DayRow>(url, key, "wall_days?select=wall_date,opens_at,live_at,closes_at,closed_at&order=wall_date.asc");
   if (days.length === 0) return [];
-  const stories = await rows<StoryRow>(url, key,
-    "wall_stories?select=id,wall_date,submitted_at,headline,url,outlet,status,tier,support,priority,interest,placed_at,anchor_mx,anchor_my,w_modules,h_modules,false_at,false_note,subject_kind,subject_id&order=wall_date.asc,submitted_at.asc,id.asc");
-  const sources = await rows<SourceRow>(url, key,
-    "wall_sources?select=id,story_id,url,outlet,owner,headline,quotation,verified_at,added_at&order=added_at.asc,id.asc");
-  const checks = await rows<CheckRow>(url, key,
-    "wall_checks?select=source_id,checked_at,kind,passed,http_status,detail&order=checked_at.asc,id.asc");
+  const stories = await rowsById<StoryRow>(url, key,
+    "wall_stories?select=id,wall_date,submitted_at,headline,url,outlet,status,tier,support,priority,interest,placed_at,anchor_mx,anchor_my,w_modules,h_modules,false_at,false_note,subject_kind,subject_id");
+  stories.sort((a, b) => byTime(a.submitted_at, b.submitted_at, a, b));
+  const sources = await rowsById<SourceRow>(url, key,
+    "wall_sources?select=id,story_id,url,outlet,owner,headline,quotation,verified_at,added_at");
+  sources.sort((a, b) => byTime(a.added_at, b.added_at, a, b));
+  const checks = await rowsById<CheckRow & { id: number }>(url, key,
+    "wall_checks?select=id,source_id,checked_at,kind,passed,http_status,detail");
   const outcomes = await rows<OutcomeRow>(url, key,
     "wall_outcomes?select=story_id,anniversary,outcome,note,recorded_at&order=anniversary.asc,id.asc");
   // The columns the role may select, and not one more: booster_id is not
