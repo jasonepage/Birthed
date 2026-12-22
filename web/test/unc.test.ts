@@ -29,7 +29,8 @@ test("every card is whole, dealt once, and has a sane year", () => {
 });
 
 test("every percentage has a rank and every mood has a line", () => {
-  const talk = data("talk") as { ranks: Array<[number, string]> } & Record<string, string[]>;
+  const talk = data("talk") as { ranks: Array<[number, string, string[]]> } & Record<string, string[]>;
+  for (const [, rank, roasts] of talk.ranks) assert.ok(roasts.some((l) => !l.includes("{x}")), `${rank} needs a roast that names no card`);
   assert.ok(talk.ranks.at(-1)![0] > 100);
   for (const mood of ["start", "hit", "hot", "miss", "slow", "dead"]) assert.ok(talk[mood]!.length > 0, mood);
 });

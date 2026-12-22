@@ -67,6 +67,7 @@ footer { display: grid; gap: 10px; }
 @keyframes shake { 20% { transform: translate(-9px, 5px) rotate(-1deg); } 45% { transform: translate(10px, -6px) rotate(1deg); } 70% { transform: translate(-6px, -4px); } }
 #boom { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #pct { font-size: clamp(110px, 37vw, 190px); }
+#humbled { font-size: 21px; }
 #over .big { font-size: 40px; margin-bottom: 8px; }
 #acts { display: grid; gap: 10px; width: 100%; }
 #run { font-size: 38px; min-height: 80px; }
@@ -152,7 +153,13 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
 "miss":["UNC.","my back hurts because of you","that one aged me","go take your vitamins","bro needs a nap"],
 "slow":["the buffering on you","hello??","did you fall asleep in the chair"],
 "dead":["tell my larvae i love them"],
-"ranks":[[10,"Certified baby"],[25,"Still got it"],[45,"Unc in training"],[65,"Backyard grill unc"],[85,"Certified unc"],[101,"Fossil"]]}
+"ranks":[
+[10,"Certified baby",["has never waited for a video to buffer","thinks a DVD is a type of coaster","needed {x} to end the run. respect."]],
+[25,"Still got it",["was cooking until {x} walked in","one bad knee away from a grill","says 'i'm still young' slightly too fast"]],
+[45,"Unc in training",["makes a noise when standing up","got jumped by {x} in broad daylight","has started saying 'they don't make em like that'"]],
+[65,"Backyard grill unc",["owns one pair of shoes just for the lawn","saw {x} and had to sit down","claps when the plane lands"]],
+[85,"Certified unc",["types with one finger and signs every text","lost a fistfight to {x}","has a favorite burner on the stove"]],
+[101,"Fossil",["{x} called. it wants you off its lawn.","was found next to a trilobite","asks the kids to turn the wifi down"]]]}
 </script>
 <script>
 {
@@ -164,7 +171,7 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
   // Storage can be missing or throw. The game plays the same without it.
   const keep = { get(k) { try { return localStorage.getItem("unc." + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("unc." + k, v); } catch { /* private window */ } } };
 
-  let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, humbled = "", open = false, ends = 0, span = 0, hiddenAt = 0, color = 0, sound = true, audio = null;
+  let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, humbled = "", roast = "", open = false, ends = 0, span = 0, hiddenAt = 0, color = 0, sound = true, audio = null;
 
   // ---- sound, all made here so there is nothing to download
   function beep(from, to, seconds, type = "square", volume = .12, wait = 0) {
@@ -274,19 +281,21 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
     })();
   }
 
-  const rankOf = (unc) => TALK.ranks.find(([under]) => unc < under)[1];
+  const tierOf = (unc) => TALK.ranks.find(([under]) => unc < under), rankOf = (unc) => tierOf(unc)[1];
   function finish() {
     open = false;
     const unc = uncOf(hits), old = Number(keep.get("best")) || 101, record = unc < old;
     if (record) keep.set("best", unc);
+    // Beating the deck leaves nothing to blame, so only the lines without a card fit.
+    roast = pick(tierOf(unc)[2].filter((l) => humbled || !l.includes("{x}"))).replace("{x}", humbled);
     $("pct").textContent = unc + "%"; $("rank").textContent = rankOf(unc);
-    $("humbled").textContent = misses < 3 ? "You ran the whole deck out of cards." : `Finished off by: ${humbled}`;
-    $("best").textContent = `${hits} right. Longest streak ${bestStreak}. ${record ? "New personal best." : `Your best is ${old}%.`} Lower is younger.`;
+    $("humbled").textContent = roast;
+    $("best").textContent = `${misses < 3 ? "You beat the whole deck. " : `Finished off by ${humbled}. `}${hits} right, longest streak ${bestStreak}. ${record ? "New personal best." : `Your best is ${old}%.`} Lower is younger.`;
     show("over"); $("run").focus({ preventScroll: true });
   }
 
   // ---- the share card: a score and a card name, never the year or which way it was wrong
-  const words = () => `I'm ${uncOf(hits)}% unc. ${misses < 3 ? "I beat the whole deck." : `${humbled} finished me off.`} Longest streak: ${bestStreak}. How unc are you? birthed.app`;
+  const words = () => `I'm ${uncOf(hits)}% unc: "${roast}" Longest streak: ${bestStreak}. How unc are you? birthed.app`;
   async function draw() {
     const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 1080; cv.height = 1350;
     const face = 'Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif';
@@ -303,7 +312,7 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
     bee.setAttribute("xmlns", "http://www.w3.org/2000/svg"); bee.setAttribute("width", 960); bee.setAttribute("height", 600);
     const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(bee));
     await im.decode(); g.drawImage(im, 40, 560, 960, 600);
-    put(misses < 3 ? "BEAT THE WHOLE DECK" : `FINISHED OFF BY ${humbled.toUpperCase()}`, 1240, 60); put(`LONGEST STREAK ${bestStreak}  ·  BIRTHED.APP`, 1310, 44);
+    put(`"${roast.toUpperCase()}"`, 1240, 64); put(`LONGEST STREAK ${bestStreak}  ·  BIRTHED.APP`, 1310, 44);
     return cv;
   }
   $("share").onclick = async () => {
