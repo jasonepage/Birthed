@@ -1202,7 +1202,7 @@ ${extraHead}<style>${PAGE_STYLE}</style>
 
 const CREDIT = `<p class="credit">Names, years and descriptions come from <a href="https://www.wikidata.org">Wikidata</a> under <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons Zero</a>, with credit to Wikipedia and Wikidata. Birthed is not affiliated with Wikipedia, Wikidata or the Wikimedia Foundation.</p>`;
 
-const SITELINKS = `<p class="sitelinks"><a href="/">Today</a> · <a href="/unc/">How unc are you?</a> · <a href="/about/">About</a> · <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a></p>`;
+const SITELINKS = `<p class="sitelinks"><a href="/">How unc are you?</a> · <a href="/today/">The hive</a> · <a href="/about/">About</a> · <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a></p>`;
 
 /**
  * The footer, and the one sentence on it that is not a credit.
@@ -1316,8 +1316,8 @@ export function faceName(qid: string): string {
  */
 function barEnd(): string {
   return `<span class="barend">
-<a class="pill play" href="/unc/" title="How unc are you? Seven a day">Play</a>
-<a class="pill" href="/today/" title="Today's date">Today</a>
+<a class="pill play" href="/" title="How unc are you? Seven a day">Play</a>
+<a class="pill" href="/today/" title="The hive">Hive</a>
 <a class="pill" href="/random/" title="A random hive that has sealed">Random</a>
 <a class="pill" href="/about/" title="About Birthed">About</a>
 </span>`;
@@ -1362,7 +1362,7 @@ export function renderDayPage(
     : `${SITE}/og-home.png`;
   const description = hived
     ? `The hive for ${name}: what people crowned as what mattered that day, sealed at midnight Eastern.`
-    : `The hive for ${name}. Every day, people crown what mattered, and at midnight Eastern the day seals for good.`;
+    : `There is no hive for ${name}. The days that sealed are kept for good.`;
   const sequence = `<link rel="prev" href="${SITE}/${slug(previous.month, previous.day)}/">
 <link rel="next" href="${SITE}/${slug(next.month, next.day)}/">
 `;
@@ -1389,7 +1389,7 @@ ${FOOT}`;
 }
 
 /** The way into the game, December 21, 2026: the same strip on every date. */
-export const UNC_DOOR = `<a class="unc" href="/unc/"><img src="/hero/bee.webp" alt="" width="192" height="240"><span><b>How unc are you?</b>Seven a day. Older or younger than you?</span><i>Play</i></a>`;
+export const UNC_DOOR = `<a class="unc" href="/"><img src="/hero/bee.webp" alt="" width="192" height="240"><span><b>How unc are you?</b>Seven a day. Older or younger than you?</span><i>Play</i></a>`;
 
 /** Whether a hive has anything on its board: a placed tile, or one stamped false. */
 export function hasBoard(wall: WallDay | null): boolean {
@@ -1557,7 +1557,7 @@ export function renderNotFound(): string {
   return `${head("Not a date", "That is not one of the 366.", `${SITE}/`, undefined, true)}
 <p class="kicker">Birthed</p>
 <h1>Not a date</h1>
-<p class="lede">There are 366 of them and that was not one. <a href="/">Pick one</a>.</p>
+<p class="lede">There are 366 of them and that was not one. <a href="/calendar/">Pick one</a>.</p>
 ${FOOT}`;
 }
 
@@ -1571,7 +1571,7 @@ ${FOOT}`;
  */
 export function renderSitemap(ready?: Array<{ month: number; day: number }>): string {
   const dates = ready ?? everyDate();
-  const urls = [`${SITE}/`, `${SITE}/unc/`, `${SITE}/support/`, `${SITE}/privacy/`, ...dates.map((d) => `${SITE}/${slug(d.month, d.day)}/`)];
+  const urls = [`${SITE}/`, `${SITE}/support/`, `${SITE}/privacy/`, ...dates.map((d) => `${SITE}/${slug(d.month, d.day)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `<url><loc>${url}</loc><changefreq>monthly</changefreq></url>`).join("\n")}

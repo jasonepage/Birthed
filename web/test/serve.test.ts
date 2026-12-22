@@ -1,3 +1,4 @@
+import "./clock.js";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -289,12 +290,13 @@ test("the wall is swapped in between its markers and nowhere else", () => {
   assert.ok(replaceWall(BAKED, "<section>$1 $& $'</section>")!.includes("$1 $& $'"));
 });
 
-test("the open wall dates are yesterday, today and tomorrow, Eastern, keyed by month and day", () => {
-  const open = openWallDates(Date.parse("2026-12-31T20:00:00Z"));
-  assert.deepEqual([...open.entries()], [["12-30", "2026-12-30"], ["12-31", "2026-12-31"], ["1-1", "2027-01-01"]]);
+test("the open wall dates are yesterday, today and tomorrow, Eastern, and none after the last hive", () => {
+  assert.deepEqual([...openWallDates(Date.parse("2026-12-22T20:00:00Z")).entries()], [["12-21", "2026-12-21"], ["12-22", "2026-12-22"]]);
+  assert.equal(openWallDates(Date.parse("2026-12-24T20:00:00Z")).size, 0);
+  assert.equal(redirectFor("/today/", new Date("2026-12-21T20:00:00Z")), "/december-21/");
+  assert.equal(redirectFor("/today/", new Date("2027-03-03T20:00:00Z")), "/december-21/", "the hive link stops at the last board");
   // 03:30 Coordinated Universal Time is still the previous evening in New York.
   assert.deepEqual([...openWallDates(Date.parse("2026-09-10T03:30:00Z")).values()], ["2026-09-08", "2026-09-09", "2026-09-10"]);
-  assert.deepEqual([...openWallDates(Date.parse("2028-02-28T20:00:00Z")).values()], ["2028-02-27", "2028-02-28", "2028-02-29"]);
 });
 
 test("an open date page reads the wall at request time, falls back to the baked wall when the read fails, and a sealed date is drawn from closes_at", async (t) => {
@@ -360,16 +362,14 @@ test("an open date page reads the wall at request time, falls back to the baked 
   await realFetch(`${base}/${openSlug}/`);
   assert.equal(calls.filter((c) => c.includes("wall_days")).length, 1, "one read per open date per twenty seconds");
 
-  // The front door is today's date page and gets the same live wall. The
-  // first version sent the baked file for "/" and the live one for the dated
-  // address, so the two showed different boards. Checked when the server's
-  // idea of today is the open date, which it is except around the boundary
-  // between its clock and the Eastern one.
-  if (todaySlug() === openSlug) {
-    const front = await (await realFetch(`${base}/`)).text();
-    assert.ok(front.includes("Fresh headline from the live read"), "the root shows the live wall too");
-    assert.ok(!front.includes(">baked<"));
-  }
+  // The front door is the game since December 21, 2026, under the game's own
+  // policy, and never a hive.
+  await mkdir(join(root, "unc"), { recursive: true });
+  await writeFile(join(root, "unc", "index.html"), "the game", "utf8");
+  const front = await realFetch(`${base}/`);
+  assert.equal(await front.text(), "the game");
+  const policy = front.headers.get("content-security-policy") ?? "";
+  assert.ok(policy.includes("script-src 'unsafe-inline'") && !policy.includes("connect-src"));
 
   // The day's read never asks for the checks: thousands of rows by the
   // afternoon, and the date page draws none of them. That read is what

@@ -185,13 +185,9 @@ async function main(): Promise<void> {
 
   await mkdir(join(OUT, "about"), { recursive: true });
   await writeFile(join(OUT, "about", "index.html"), renderHome(), "utf8");
-  // index.html is a copy of today's date page rather than a page of its own.
-  // serve.ts answers "/" by reading the file for whatever date it is when the
-  // request arrives, so this copy is only what a plain static host would fall
-  // back to.
-  const now = new Date();
-  const todaySlug = slug(now.getUTCMonth() + 1, now.getUTCDate());
-  await cp(join(OUT, todaySlug, "index.html"), join(OUT, "index.html"));
+  // index.html is the game, what a plain static host would answer the root
+  // with. The server answers it from /unc/ itself.
+  await cp(join("static", "unc", "index.html"), join(OUT, "index.html"));
   await mkdir(join(OUT, "support"), { recursive: true });
   await writeFile(join(OUT, "support", "index.html"), renderSupport(), "utf8");
   await mkdir(join(OUT, "privacy"), { recursive: true });

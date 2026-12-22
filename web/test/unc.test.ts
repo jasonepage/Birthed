@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { redirectFor, securityFor } from "../src/serve.js";
 import { renderHome, renderPrivacy } from "../src/pages.js";
-import { renderDayPage, renderSitemap } from "../src/render.js";
+import { renderDayPage } from "../src/render.js";
 
 const html = readFileSync("static/unc/index.html", "utf8");
 const data = (id: string) => JSON.parse(html.match(new RegExp(`id="${id}">([\\s\\S]*?)</script>`))![1]!);
@@ -67,8 +67,9 @@ test("a pasted link has a picture", () => {
 
 test("the game and the site lead to each other", () => {
   for (const page of [renderDayPage({ month: 12, day: 21 }), renderHome()]) {
-    assert.ok(page.includes('<a class="unc" href="/unc/">') && page.includes('<a class="pill play" href="/unc/"'));
+    assert.ok(page.includes('<a class="pill play" href="/"'));
   }
-  assert.ok(renderSitemap().includes("https://birthed.app/unc/"));
+  assert.ok(renderDayPage({ month: 12, day: 21 }).includes('<a class="unc" href="/">'));
+  assert.ok(!/(?:src|srcset|href)="[\w-]+\.webp/.test(html), "the game answers at the root, so its files are named from the root");
   assert.ok(html.includes('href="/today/"') && !html.includes("noindex"));
 });

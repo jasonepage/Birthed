@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>How unc are you? · Birthed</title>
 <meta name="description" content="Older or younger than you? Beat the clock, outsmart a bee and find out how unc you are.">
-<link rel="canonical" href="https://birthed.app/unc/">
+<link rel="canonical" href="https://birthed.app/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4d068c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Birthed">
-<meta property="og:url" content="https://birthed.app/unc/">
+<meta property="og:url" content="https://birthed.app/">
 <meta property="og:title" content="How unc are you?">
 <meta property="og:description" content="Seven things a day. Older or younger than you? The bee already knows.">
 <meta property="og:image" content="https://birthed.app/unc/share.jpg">
@@ -17,9 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A smug cartoon bee on a birthday cake beside the words How unc are you?">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="bee-0.webp" type="image/webp">
+<link rel="icon" href="/unc/bee-0.webp" type="image/webp">
 <style>
-@font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url("fredoka.woff2") format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url("/unc/fredoka.woff2") format("woff2"); }
 :root { --ink: #250d36; --gold: #ffdc26; --paper: #fffaf0; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -305,7 +305,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
 </style>
 </head>
 <body data-view="start">
-<picture style="display:contents"><source media="(max-aspect-ratio:1/1)" srcset="portrait.webp"><img id="party" alt="" src="party.webp" fetchpriority="high"></picture>
+<picture style="display:contents"><source media="(max-aspect-ratio:1/1)" srcset="/unc/portrait.webp"><img id="party" alt="" src="/unc/party.webp" fetchpriority="high"></picture>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
   <defs>
     <path id="arrow" d="M11 3 2 12l9 9m-8-9h18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
@@ -322,7 +322,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
       BIRTHED
     </a>
     <div id="tools">
-      <a id="hive" href="/today/"><span>Today’s </span>hive</a>
+      <a id="hive" href="/today/"><span>The </span>hive</a>
       <button id="mute" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 9h4l5-5h1v16h-1l-5-5H2Z"/>
@@ -339,7 +339,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   </header>
   <main>
     <section id="start">
-      <h1><img id="title" src="title.webp" alt="How unc are you?" width="1280" height="611" style="height:auto" fetchpriority="high"></h1>
+      <h1><img id="title" src="/unc/title.webp" alt="How unc are you?" width="1280" height="611" style="height:auto" fetchpriority="high"></h1>
       <p id="intro">Is it older or younger than you?<br><strong>Seven a day.</strong> Same seven for everyone.</p>
       <form id="go" novalidate>
         <label for="year">Your birth year</label>
@@ -392,13 +392,13 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     <div id="scene" data-age="0">
       <div id="say" aria-live="polite"></div>
       <div id="stage" role="img" aria-label="A smug bee on a birthday cake">
-        <img id="cake" src="cake.webp" alt="" fetchpriority="high">
+        <img id="cake" src="/unc/cake.webp" alt="" fetchpriority="high">
         <div id="candles"></div>
         <div id="bee">
-          <img src="bee-0.webp" alt="" fetchpriority="high">
-          <img src="bee-1.webp" alt="" fetchpriority="low" hidden>
-          <img src="bee-2.webp" alt="" fetchpriority="low" hidden>
-          <img src="bee-3.webp" alt="" fetchpriority="low" hidden>
+          <img src="/unc/bee-0.webp" alt="" fetchpriority="high">
+          <img src="/unc/bee-1.webp" alt="" fetchpriority="low" hidden>
+          <img src="/unc/bee-2.webp" alt="" fetchpriority="low" hidden>
+          <img src="/unc/bee-3.webp" alt="" fetchpriority="low" hidden>
         </div>
       </div>
     </div>
@@ -553,7 +553,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   // Light the outer candles first so the bee never hides the first hit.
   const lights = Array.from({length: 10}, () => {
     const candle = new Image();
-    candle.src = "candle.webp"; candle.alt = ""; candle.className = "off";
+    candle.src = "/unc/candle.webp"; candle.alt = ""; candle.className = "off";
     $("candles").append(candle);
     return candle;
   });
@@ -717,8 +717,8 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
 
   // Only the score and the joke go on the card. Never include the player's year.
   const words = () => mode === "daily"
-    ? `Daily Unc #${day}: ${unc}% unc\n${squares()}\n${roast}\nBeat me: https://birthed.app/unc/#daily=${unc}`
-    : `I’m ${unc}% unc. ${roast}\nBeat me: https://birthed.app/unc/#endless=${unc}`;
+    ? `Daily Unc #${day}: ${unc}% unc\n${squares()}\n${roast}\nBeat me: https://birthed.app/#daily=${unc}`
+    : `I’m ${unc}% unc. ${roast}\nBeat me: https://birthed.app/#endless=${unc}`;
   function draw() {
     const cv = document.createElement("canvas"), g = cv.getContext("2d");
     cv.width = 1080; cv.height = 1350;
@@ -746,7 +746,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     put(roast,1110,54);
     if (mode === "daily") { g.font = "68px sans-serif"; g.fillStyle = "white"; g.fillText(squares(),540,1212); }
     else put(`${hits} CORRECT   ·   ${bestStreak} TOP STREAK`,1200,52,"#ffdc26");
-    put(mode === "daily" ? `DAILY #${day}  ·  BIRTHED.APP/UNC` : "BIRTHED.APP/UNC",1300,47);
+    put(mode === "daily" ? `DAILY #${day}  ·  BIRTHED.APP` : "BIRTHED.APP",1300,47);
     return cv;
   }
   $("share").onclick = async () => {

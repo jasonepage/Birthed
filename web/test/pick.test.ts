@@ -1,6 +1,7 @@
 // This or that, docs/the-wall.md section 30. The pairing is pinned here:
 // the board's own order, never a story against itself, never one this
 // browser buzzed, never two news stories from one outlet.
+import "./clock.js";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { mkdir, rm, writeFile } from "node:fs/promises";

@@ -33,7 +33,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { everyDate, monthName, slug } from "./model.js";
 import { TODAY, renderCardPage, renderHivePage, renderRecord, renderStoryPage } from "./render.js";
 import { SHARE_SCRIPT_SOURCE } from "./share-button.js";
-import { answerPictures, graveyard, pickSurprise, trialsFor, easternDateOf, easternMidnight, emptyWallDay, fetchWallDay, hiveDaysNav, openWallDates, pictureRules, picturedSubjects, keptAt, replaceWall, hivePath, takingBoosts, wallKey, wallMarks, wallSection, withChecks, type Anniversary, type RecordRow, type TapBack, type WallDay } from "./wall.js";
+import { answerPictures, graveyard, pickSurprise, trialsFor, easternDateOf, easternMidnight, emptyWallDay, fetchWallDay, hiveDaysNav, openWallDates, LAST_BOARD, pictureRules, picturedSubjects, keptAt, replaceWall, hivePath, takingBoosts, wallKey, wallMarks, wallSection, withChecks, type Anniversary, type RecordRow, type TapBack, type WallDay } from "./wall.js";
 import { fetchSnapshotScores, liveHiveSection, type Standing } from "./hive-live.js";
 import { pickFor, pickIndexFrom, pickPath, renderPickPage, PICK_MAX } from "./pick.js";
 import { fetchPictureFor, fetchPicturesFor, type StoredPicture } from "./stored-pictures.js";
@@ -484,8 +484,9 @@ export function redirectFor(
   if (card !== null && everyDate().some((d) => slug(d.month, d.day) === card[1])) return `/${card[1]}/`;
 
   if (path === "/today") {
-    const shifted = new Date(now.getTime() - TODAY_BEHIND_UTC_HOURS * 60 * 60 * 1000);
-    return `/${slug(shifted.getUTCMonth() + 1, shifted.getUTCDate())}/`;
+    const shifted = new Date(now.getTime() - TODAY_BEHIND_UTC_HOURS * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const [, month, day] = (shifted > LAST_BOARD ? LAST_BOARD : shifted).split("-").map(Number) as [number, number, number];
+    return `/${slug(month, day)}/`;
   }
 
   return null;
@@ -1343,21 +1344,12 @@ async function handle(
     return;
   }
 
-  // The root, answered with today's date page. Falls through to the ordinary
-  // file lookup when that date has not been built, which leaves index.html as
-  // the answer rather than a 404.
-  //
-  // Answered by asking for the dated address, not by sending its file. The
-  // first version sent the file, which is the baked page, so "/" showed the
-  // hive as the build saw it while /september-10/ two clicks away showed the
-  // hive as it is, with the live wall swapped in, the reader's own marks and
-  // the buzz buttons. The front door was the one address on the site that
-  // never got today's board. Everything below that knows what to do with a
-  // date path now gets to do it for the root too.
+  // The root is the game, December 21, 2026; until then it was today's hive.
+  // Answered by asking for the game's own address, so it gets the game's own
+  // security policy. Falls through to index.html when the game is not built.
   if (path === "/" || path === "/index.html") {
-    const today = await fileFor(join(root, todaySlug()));
-    if (today !== null) {
-      request.url = `/${todaySlug()}/${query === undefined ? "" : `?${query}`}`;
+    if (await fileFor(join(root, "unc")) !== null) {
+      request.url = `/unc/${query === undefined ? "" : `?${query}`}`;
       return handle(root, request, response);
     }
   }

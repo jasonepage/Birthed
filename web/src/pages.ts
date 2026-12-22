@@ -12,7 +12,7 @@
 
 import { DAYS_IN_MONTH, monthName, slug } from "./model.js";
 import { hostOf } from "./facts.js";
-import { FOOT, FOOT_ADD, SITE, TESTFLIGHT_URL, UNC_DOOR, escapeHtml, head, siteBar } from "./render.js";
+import { FOOT, FOOT_ADD, SITE, TESTFLIGHT_URL, escapeHtml, head, siteBar } from "./render.js";
 
 /** Where a person can reach us. One place, so it changes in one place. */
 export const SUPPORT_EMAIL = "support@birthed.app";
@@ -111,7 +111,7 @@ export function renderHome(): string {
     // they read before deciding. It said what is on a page. It now says what
     // the site does, because the page itself no longer leads with the feature
     // list either and the two should not disagree.
-    "Every date has a hive. Everything with a birthday on it is on one feed, whoever turns up crowns what mattered, and at midnight it seals for good. History is written the day it happens. Birthed keeps what mattered.",
+    "How unc are you? Seven things a day, the same seven for everyone. Older or younger than you?",
     canonical,
     // The card. Every date page has had one since it was built and the home
     // page never did, so this was the one page on the site that shared as a
@@ -134,27 +134,32 @@ ${siteBar()}
 <div class="col">
 <section class="hero">
   <div class="herotext">
-    <h1>Today's hive<img class="herobee" src="/hero/bee.webp" alt="" width="192" height="240"></h1>
-    <p class="lede">Three buzzes for yesterday, today and tomorrow. Make the stories that matter grow.</p>
-    <p class="actions"><a class="btn play" href="/today/">Enter the live hive</a></p>
+    <h1>How unc are you?<img class="herobee" src="/hero/bee.webp" alt="" width="192" height="240"></h1>
+    <p class="lede">A daily game about when you were born. Seven things, the same seven for everyone. Say whether each one is older or younger than you.</p>
+    <p class="actions"><a class="btn play" href="/">Play today's seven</a></p>
   </div>
 </section>
-${sampleHive()}
 </div>
+
+<section class="col how">
+<h2 class="plain">The hive</h2>
+<p class="lede">Before the game, Birthed was the hive: one board a day, filled with that day's news, where people buzzed what mattered and midnight sealed it. It stopped taking new days in December 2026. Every sealed day stays exactly as it was. <a href="/today/">See the last one</a> or <a href="/random/">open one at random</a>.</p>
+${sampleHive()}
+</section>
 
 <section class="col how">
 <h2 class="plain">The rules</h2>
 <ol class="beats">
   <li>
-    <h3>Open a date</h3>
-    <p>Yesterday, today and tomorrow are live. Today's news lands on today's board within the hour. Pick between two brings up the rest of a date, two at a time.</p>
+    <h3>A date opens</h3>
+    <p>Each date was open for three days, with its own news on its own board. Pick between two brings up the rest of a date, two at a time.</p>
   </li>
   <li>
     <h3>Three buzzes for each hive</h3>
-    <p><span class="bzz" aria-hidden="true"><i></i><i></i><i></i></span>Yesterday, today and tomorrow each have their own three. Tap Buzz on the stories you think matter. Each buzz makes that story's tile bigger. There is no downvote and no way to say a thing did not matter.</p>
+    <p><span class="bzz" aria-hidden="true"><i></i><i></i><i></i></span>Every open hive has its own three. Tap Buzz on the stories you think matter. Each buzz makes that story's tile bigger. There is no downvote and no way to say a thing did not matter.</p>
   </li>
   <li>
-    <h3>All three stay open</h3>
+    <h3>Spend them any time</h3>
     <p>You can spend three buzzes on each open hive until it seals.</p>
   </li>
   <li>
@@ -162,15 +167,15 @@ ${sampleHive()}
     <p>At midnight Eastern the hive locks. No edits and no do overs. That board is what people thought mattered, for good.</p>
   </li>
   <li>
-    <h3>Come back next year</h3>
-    <p>The same date opens a new hive and the old one stays. Put them side by side and you can see what actually lasted.</p>
+    <h3>It stays</h3>
+    <p>A sealed hive is never edited and never taken down.</p>
   </li>
 </ol>
 </section>
 
 <section class="col how">
 <h2 class="plain">How a story gets on the hive</h2>
-<p class="fine flowsay">Nobody writes the stories and nobody picks the winners. They come from two places, and buzzes decide the rest.</p>
+<p class="fine flowsay">Nobody writes the stories and nobody picks the winners. They come from two places, and buzzes decide the rest. This is how it worked while the hive was taking new days.</p>
 <ol class="flow">
   <li>
     <span class="flowk">Every hour</span>
@@ -214,13 +219,6 @@ ${sampleHive()}
   <li><b>No</b> sign up, no ads, nothing to buy</li>
 </ul>
 <p class="fine">Tap any headline to see where it came from.</p>
-</section>
-
-<section class="col how">
-<h2 class="plain">The other game</h2>
-<p class="fine flowsay">The hive asks what mattered today. The bee asks how old you are.</p>
-${UNC_DOOR}
-<p class="fine">Seven things a day, the same seven for everyone. Say whether each one is older or younger than you, and find out how unc you are.</p>
 </section>
 
 <section class="col how">
@@ -515,14 +513,17 @@ ${siteBar()}
 <div class="prose">
 <h2>On the website</h2>
 
+<h3>What is How unc are you?</h3>
+<p>A game. You type the year you were born, and it shows you seven things a day, the same seven for everyone. Say whether each is older or younger than you. Lower is younger. Your year stays in your browser.</p>
+
 <h3>Do I need an account?</h3>
 <p>No. The website has no accounts and no sign up. The first time you buzz something, the site keeps one random string in a cookie, so your browser gets its few buzzes a day and no more. That is all it keeps, and the <a href="/privacy/">privacy page</a> says exactly what it is.</p>
 
 <h3>What is a buzz?</h3>
-<p>A buzz is a vote that a story mattered. Each one makes that story's tile on the hive bigger. Yesterday, today and tomorrow each have a separate three-buzz allowance, one per story. There is no downvote and no score.</p>
+<p>A buzz is a vote that a story mattered. Each one makes that story's tile on the hive bigger. Each open hive has its own three, one per story. There is no downvote and no score.</p>
 
 <h3>What is the hive, and what does sealed mean?</h3>
-<p>Every date has a hive: one board holding everything with a birthday on that date, from what happened on it in history to today's news. A date's hive opens one day early, takes buzzes for three days, and seals at midnight Eastern at the end of its third day. Sealed means permanent. Nothing on the board changes after that, and next year the same date gets a new hive beside it.</p>
+<p>A hive is one board for one date, holding everything with a birthday on that date, from what happened on it in history to today's news. A date's hive opens one day early, takes buzzes for three days, and seals at midnight Eastern at the end of its third day. Sealed means permanent. Nothing on the board changes after that. The hive stopped taking new days in December 2026, and every sealed day stays.</p>
 
 <h3>Why is a sealed hive smaller than an open one?</h3>
 <p>Nothing is removed when a hive seals. Hives that sealed before September 22, 2026 were cut under an older rule that put at most eight stories nobody had buzzed on the board, and a sealed board is never redrawn. Hives from then on hold many more. The line under each sealed board says how many buzzes it sealed with.</p>
@@ -534,7 +535,7 @@ ${siteBar()}
 <p>They are not. Your buzzes stay on their hives and still count. What your browser forgets, if its cookies are cleared, is which ones were yours, so your marks and the list at <a href="/yours/">birthed.app/yours</a> start empty again. There is no account to sign in to and get them back.</p>
 
 <h3>Where do the stories come from?</h3>
-<p>From the source, in the source's own words. History comes from Wikipedia's date pages, people from Wikidata, songs from the Billboard Hot 100 as compiled by Wikipedia, and the day's news from the public feeds of news sites, read every hour. Tap any headline to see its receipt: every source, the quotation, and every check run on it.</p>
+<p>From the source, in the source's own words. History comes from Wikipedia's date pages, people from Wikidata, songs from the Billboard Hot 100 as compiled by Wikipedia, and the day's news from the public feeds of news sites, read every hour until December 21, 2026. Tap any headline to see its receipt: every source, the quotation, and every check run on it.</p>
 
 <h3>How does a story get on the board?</h3>
 <p>Before anybody buzzes, the day's news fills it. The date's history and people wait off the board until somebody buzzes one, which you can do from Pick between two. After that, every tile's size is its share of the day's buzzes, so a story can grow, shrink, or lose its place to one people buzzed more. The board redraws every hour. The <a href="/about/">About page</a> walks through it.</p>
@@ -661,7 +662,7 @@ ${siteBar()}
 <p>A few pages run a script, and each is described here. The first is worth explaining because it looks like the opposite of what it is. When somebody shares a birthday with you, the birthday travels in the part of the web address after the hash symbol, and browsers never send that part to a server. The page at <a href="/add/">birthed.app/add</a> reads it in your browser to show you the date and hand it to the app. So that page is sent to everybody identically, our logs record only that somebody opened it, and no birthday you send or receive that way ever reaches us.</p>
 <p>The second is the full screen hive of a date that is open, the one at <em>birthed.app/the-date/hive/</em>, since September 11, 2026. Its script keeps the board moving while you watch: it opens a connection to our database, Supabase, carrying the same public key the app carries, and the database sends it each buzz as it lands so the board can grow that tile. What it is sent is the buzz as described above, which names nobody. Your own buzz from that page goes to our server the same way a buzz from any other page does, with the same cookie, and nothing new is kept about you. Every page on this site, this one included, draws its headings in a typeface served from this site rather than from a font company, so no font company hears from your browser.</p>
 <p>The third, since September 22, 2026, is the Share and Copy link buttons on a story's own page. The script opens your phone's own share sheet, or copies the page's address, and that is all it does. It sends nothing to us or to anybody else. The security header names that one script by its fingerprint, so those pages can run it and nothing else.</p>
-<p>The fourth is the game at <a href="/unc/">birthed.app/unc</a>. You type the year you were born and the whole game runs in your browser. The year, your best score, and your answers and streak on the daily seven are kept in that browser so it can pick up where you left off, and the page is not able to send anything anywhere. The picture, the message and the link it makes for sharing carry your score and never your year. The score in the link sits after a # sign, which a browser does not send to us. Clearing this site’s data in your browser removes all of it.</p>
+<p>The fourth is the game at <a href="/">birthed.app</a>, which also answers at birthed.app/unc. You type the year you were born and the whole game runs in your browser. The year, your best score, and your answers and streak on the daily seven are kept in that browser so it can pick up where you left off, and the page is not able to send anything anywhere. The picture, the message and the link it makes for sharing carry your score and never your year. The score in the link sits after a # sign, which a browser does not send to us. Clearing this site’s data in your browser removes all of it.</p>
 <p>Every date page runs nothing. From October 3 to October 18, 2026 today's date page ran two more scripts, for searching songs and suggestions as you typed, and both came off with those boxes.</p>
 <p>The same page has a second job. If you arrived through a link somebody used to <em>ask</em> for your birthday, the page shows a send button, and pressing it does send what you typed to our account service, to wait for them. That is the one case above, and the page says so on it before you press anything. The code identifying whose request it is also travels after the hash symbol, so our website's logs never see it either.</p>
 

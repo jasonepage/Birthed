@@ -746,11 +746,17 @@ export function emptyWallDay(wallDate: string): WallDay {
  * January 1 of the next year, and February 28 opens February 29 only in a
  * leap year, because the arithmetic is done on real dates.
  */
+/** The last date with a hive, December 21, 2026: the worker files nothing new. FILING in worker/src/wall/tick.ts. */
+export const LAST_HIVE = "2026-12-22";
+/** The last hive with a board of news on it, which is where /today/ stops. */
+export const LAST_BOARD = "2026-12-21";
+
 export function openWallDates(now: number = Date.now()): Map<string, string> {
   const [y, m, d] = easternDateOf(now).split("-").map(Number) as [number, number, number];
   const out = new Map<string, string>();
   for (const offset of [-1, 0, 1]) {
     const date = new Date(Date.UTC(y, m - 1, d + offset));
+    if (date.toISOString().slice(0, 10) > LAST_HIVE) continue;
     out.set(wallKey(date.getUTCMonth() + 1, date.getUTCDate()), date.toISOString().slice(0, 10));
   }
   return out;
@@ -1581,30 +1587,15 @@ export function hiveDaysNav(month: number, day: number, now: number = Date.now()
       ? `<span class="wday here" aria-current="page">${label}</span>`
       : `<a class="wday" href="${hivePath(m, d)}">${label}</a>`;
   });
-  return `<nav class="wdays" aria-label="The three open hives">${pills.join("")}</nav>`;
+  if (pills.length === 0) return "";
+  return `<nav class="wdays" aria-label="The open hives">${pills.join("")}</nav>`;
 }
 
-/**
- * What a date with no hive yet says. Every date gets its first hive the day
- * before it arrives, and the page says so rather than saying nothing.
- */
-export function promise(name: string, month: number, day: number, now: number): string {
-  const [y] = easternDateOf(now).split("-").map(Number) as [number];
-  // The next time this date comes round, by the Eastern calendar.
-  let year = y;
-  const todayKey = easternDateOf(now);
-  const candidate = `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  if (candidate < todayKey) year = y + 1;
-  const before = new Date(Date.UTC(year, month - 1, day - 1));
-  const opens = `${monthName(before.getUTCMonth() + 1)} ${before.getUTCDate()}, ${before.getUTCFullYear()}`;
-  // The blank board is drawn, with the opening date on it, so a date with
-  // no hive yet looks like a hive waiting rather than a paragraph.
+/** What a date that never had a hive says. No new ones open since December 21, 2026. */
+export function promise(name: string): string {
   return `<section class="wall wpromise" aria-labelledby="wallhead">
-<p class="whead">${beeSvg()}<span class="section" id="wallhead">The hive for ${escapeHtml(name)}</span> <span class="wstate">Not open yet.</span></p>
-<p class="wlede">${escapeHtml(name)} has no hive yet. Its first one opens on ${opens} at midnight Eastern, takes the day's news and the buzzes people give it, and seals two days later, for good. Every date gets one a year, and they stack.</p>
-<div class="wboard wblank" role="img" aria-label="An empty hive with a birthday candle on it. The first one for ${escapeHtml(name)} opens ${opens}.">
-<p class="wnothing"><img class="wcandle" src="/hero/candle.svg" alt="" width="1200" height="2290"><b>First hive opens ${opens}</b><span>at midnight Eastern. Buzzing starts then.</span></p>
-</div>
+<p class="whead">${beeSvg()}<span class="section" id="wallhead">No hive for ${escapeHtml(name)}</span></p>
+<p class="wlede">The hive stopped taking new days in December 2026, before ${escapeHtml(name)} got one. The days that sealed are all still here. <a class="uncgo" href="/random/">Open one</a></p>
 </section>`;
 }
 
@@ -1723,7 +1714,7 @@ export function afterwords(voice: Voice, name: string, undo: WallStory | null = 
 <p class="wsaid" id="wundone">Taken back. That ${v.one} is gone and you have it again. <span class="wleft"></span></p>
 <p class="wsaid" id="wtoolate">That one stands. A ${v.one} can be taken back for thirty seconds after it is cast, and only by the browser that cast it. Nothing was changed.</p>
 <p class="wsaid" id="walready">You already ${v.past} that one, on this browser. It did not spend a ${v.one}.</p>
-<p class="wsaid" id="wspent">That is every ${v.one} you have on this date today, so that one did not count. It is still a good story to have picked. <a class="uncgo" href="/unc/">Play how unc are you?</a></p>
+<p class="wsaid" id="wspent">That is every ${v.one} you have on this date today, so that one did not count. It is still a good story to have picked. <a class="uncgo" href="/">Play how unc are you?</a></p>
 <p class="wsaid" id="wnotyet">Not yet. A date takes ${v.many} from the day itself, and this one has not arrived.</p>
 <p class="wsaid" id="wclosed">This hive has sealed and is permanent now. That ${v.one} arrived after midnight and was not counted.</p>
 <p class="wsaid" id="wfalse">That story was later shown false. It keeps its place on the hive and takes no ${v.many}.</p>
@@ -2203,7 +2194,7 @@ ${items}
 function wallBody(day: WallDay | null, name: string, now: number, options: WallOptions): string {
   if (day === null) {
     if (options.date === undefined || options.hive) return "";
-    return promise(name, options.date.month, options.date.day, now);
+    return promise(name);
   }
   const live = options.interactive === true && takingBoosts(day, now);
   const hive = options.hive === true;
@@ -2230,7 +2221,7 @@ function wallBody(day: WallDay | null, name: string, now: number, options: WallO
       ? `<b>Opens at midnight Eastern</b><span>That is ${hoursUntil(day.liveAt, now)} from now. What people ${voice.past} lands here.</span>`
       : closed
         ? `<b>Nothing reached the hive</b><span>Nothing reached the hive before it sealed.</span>`
-        : `<b>Nothing on the hive yet</b><span>The day's news lands here within the hour. Pick between two to bring something else up.</span>`}</p>`
+        : `<b>Nothing on the hive yet</b><span>This is the last hive, and no news lands on it. Pick between two to bring something up from the date's past.</span>`}</p>`
     : "";
   const hindsight = closed ? hindsightLine(day) : null;
   const board = `<div class="wboard${onWall.length === 0 ? " wblank" : ""}${closed ? " wsealed" : ""}" role="list" aria-label="The hive, ${onWall.length} stories" style="--side:${view.side}">

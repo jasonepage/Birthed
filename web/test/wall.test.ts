@@ -53,13 +53,11 @@ function day(stories: WallStory[], overrides: Partial<WallDay> = {}): WallDay {
   };
 }
 
-test("a date page without a hive yet says when its first one opens", () => {
+test("a date page without a hive promises none and points at the sealed ones", () => {
   const html = renderDayPage(PAGE);
   assert.ok(html.includes('class="wall wpromise"'));
-  assert.ok(html.includes("September 9 has no hive yet. Its first one opens on September 8,"));
-  // A blank board is drawn with the opening date on it, and no tiles.
-  assert.ok(html.includes('class="wboard wblank"'));
-  assert.ok(html.includes("First hive opens September 8,"));
+  assert.ok(html.includes("No hive for September 9") && html.includes('href="/random/"'));
+  assert.ok(!html.includes("opens on"), "no date opens after December 22, 2026");
   assert.ok(!html.includes('class="wtile'));
 });
 
@@ -994,7 +992,7 @@ test("a buzz that counted lands on its tile, or on the sentence when its story i
 
 test("the empty board says where the rest of the date is now", () => {
   const empty = wallSection(emptyWallDay("2026-09-09"), "September 9", LIVE_NOW, { interactive: true });
-  assert.ok(empty.includes("Pick between two to bring something else up."));
+  assert.ok(empty.includes("Pick between two to bring something up from the date's past."));
   assert.ok(!empty.includes("museum") && !empty.includes("Suggest something"));
 });
 
