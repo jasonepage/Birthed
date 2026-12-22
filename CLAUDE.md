@@ -644,10 +644,20 @@ Render log does, and fixed in two commits.
 
 A game at `/unc/`, one static file, `web/static/unc/index.html`.
 
-- **One site, one bee, the same day.** Play is the first link in the bar, a
-  strip on every date page and on About opens the game (`UNC_DOOR` in
-  `render.ts`), the footer and the sitemap name it, and the game's own header
-  leads back to today's hive. The game's bee is the site's bee now
+- **The game is the front page and the hive is frozen, the same night.** `/`
+  answers with the game (`serve.ts`), and `/unc/` still works. The worker
+  files nothing new (`FILING` in `worker/src/wall/tick.ts`) and no date opens
+  after December 22, 2026 (`LAST_HIVE` in `web/src/wall.ts`); `/today/` stops
+  at December 21, the last board with news on it. The tick keeps running
+  because it redraws the hives already open until they seal. Sealed days are
+  untouched. Bringing the hive back is those two constants and the words on
+  About, Support and `promise`.
+- **The verdict is due December 28, 2026.** If people send scores back or
+  replay without being asked, the game is the product. If twenty people have
+  seen it and nobody does, Birthed is shelved. No new features before then.
+- **One bee.** Play is the first link in the bar, a strip on every date page
+  opens the game (`UNC_DOOR` in `render.ts`), and the game's header has a
+  small link to the hive. The game's bee is the site's bee now
   (`/hero/bee.webp`). The bar was Today, Random and About before. The strip is
   the one place on the hive's pages that is purple, because it is the game's
   stage seen through a window.
