@@ -7,6 +7,16 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4d068c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Birthed">
+<meta property="og:url" content="https://birthed.app/unc/">
+<meta property="og:title" content="How unc are you?">
+<meta property="og:description" content="Seven things a day. Older or younger than you? The bee already knows.">
+<meta property="og:image" content="https://birthed.app/unc/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A smug cartoon bee on a birthday cake beside the words How unc are you?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="bee-0.webp" type="image/webp">
 <style>
 @font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url("fredoka.woff2") format("woff2"); }
@@ -90,6 +100,11 @@ h1 img { display: block; width: 100%; filter: drop-shadow(0 8px 0 #37025940); }
 #err { font-weight: 600; color: #fff36d; }
 #err:empty, #err:not(:empty) + #priv { display: none; }
 
+#go #other { grid-column: 1 / -1; height: 48px; min-height: 0; font-size: 19px; margin-top: 6px; border-radius: 16px; }
+#pips { font-size: 19px; letter-spacing: 1px; white-space: nowrap; }
+#row { font-size: clamp(22px, 6.4vw, 32px); letter-spacing: 2px; line-height: 1.2; }
+.gold #bee img { filter: sepia(1) saturate(5) hue-rotate(-14deg) brightness(1.15) drop-shadow(0 0 16px #ffe95c); }
+
 /* The bee's feet meet the flat strip of icing between the two cherries. */
 #scene { grid-area: 1 / 2; position: relative; width: min(100%, 57svh); aspect-ratio: 4 / 5; pointer-events: none; }
 #stage, #stage img, #bee { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -161,6 +176,7 @@ h1 img { display: block; width: 100%; filter: drop-shadow(0 8px 0 #37025940); }
 #younger svg { transform: rotate(180deg); }
 
 /* Verdict */
+.shared #pair { order: -1; grid-template-columns: 1.7fr 1fr; }
 #verdict { transform: rotate(-4deg); }
 #pct, #rank { font-weight: 700; line-height: .98; letter-spacing: -.04em; paint-order: stroke fill; -webkit-text-stroke: .08em var(--ink); }
 #pct { font-size: clamp(110px, min(13vw, 21svh), 196px); color: var(--gold); text-shadow: 0 .045em #ef7920, 0 .08em var(--ink); }
@@ -169,6 +185,7 @@ h1 img { display: block; width: 100%; filter: drop-shadow(0 8px 0 #37025940); }
 #best { width: 100%; font-size: 16px; text-wrap: balance; color: #f5e8ff; }
 #totals { display: grid; grid-template-columns: repeat(3,1fr); margin-bottom: 12px; color: white; font-weight: 600; }
 #totals span + span { border-left: 2px solid #fff5; }
+#totals i { font-style: normal; }
 #totals b { display: block; color: #fff16b; font-size: 30px; }
 #acts { display: grid; width: 100%; gap: 16px; }
 #run { font-size: 32px; min-height: 74px; }
@@ -202,7 +219,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   body[data-view="play"] #scene { width: min(58vw, 26svh, 280px); }
   #say { left: 83%; top: 5%; max-width: min(31vw, 142px); font-size: clamp(14px, 3.8vw, 18px); border-radius: 18px; border-width: 3px; box-shadow: 0 3px var(--ink); }
   #say::after { width: 13px; height: 16px; bottom: -11px; border-width: 0 3px 3px 0; }
-  #intro, #go, #controls, #best, #acts { order: 2; }
+  #intro, #go, #controls, #row, #best, #acts { order: 2; }
   h1 { width: min(100%, 43svh); }
   #intro, #humbled { font-size: clamp(15px, 4.4vw, 21px); }
   #go { gap: 5px 10px; }
@@ -236,6 +253,9 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     #say { font-size: 13px; max-width: 34vw; }
     #intro { font-size: 15px; }
     #go { gap: 3px 10px; }
+    #go #other { height: 42px; font-size: 16px; }
+    body[data-view="start"] #scene { width: min(20svh, 180px); }
+    #pips { font-size: 15px; }
     #err, #priv { margin-top: 9px; }
     #face { min-height: 26svh; gap: 3px; }
     #emoji { font-size: 10svh; }
@@ -251,6 +271,9 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   #start, #play, #over { gap: 10px; }
   h1 { width: min(95%, 65svh); }
   #go { gap: 2px 12px; }
+  #go #other { height: 40px; font-size: 16px; }
+  #start h1 { width: min(80%, 48svh); }
+  #err, #priv { margin-top: 4px; }
   #year, #go button, #picks button, #run { font-size: 24px; height: 54px; min-height: 54px; }
   #scene { width: min(100%, 61svh); }
   #face { min-height: 36svh; padding: 5px; gap: 2px; }
@@ -268,7 +291,8 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
 /* A phone on its side: the results have to fit above the fold. */
 @media (orientation: landscape) and (max-height: 430px) {
   body[data-view="over"] #pct { font-size: 64px; }
-  body[data-view="over"] #last { display: none; }
+  body[data-view="over"] #last, #row:not([hidden]) ~ #best #totals { display: none; }
+  #start h1 { width: min(66%, 40svh); }
   body[data-view="over"] #run { min-height: 48px; }
 }
 </style>
@@ -308,18 +332,20 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   <main>
     <section id="start">
       <h1><img id="title" src="title.webp" alt="How unc are you?" width="1280" height="611" style="height:auto" fetchpriority="high"></h1>
-      <p id="intro">Guess what’s older or younger than you.<br><strong>Three misses</strong> and the cake explodes!</p>
+      <p id="intro">Is it older or younger than you?<br><strong>Seven a day.</strong> Same seven for everyone.</p>
       <form id="go" novalidate>
         <label for="year">Your birth year</label>
         <label class="switch">No timer <input id="chill" type="checkbox" role="switch"></label>
         <input id="year" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="4" placeholder="YYYY" aria-describedby="err priv" required>
-        <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4Q3 0 7 2l14 8q3 2 0 4L7 22q-4 2-4-2Z"/></svg>Play</button>
+        <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4Q3 0 7 2l14 8q3 2 0 4L7 22q-4 2-4-2Z"/></svg><span id="playword">Play</span></button>
+        <button id="other" class="alt" type="submit">Endless mode</button>
         <p id="err" role="alert"></p>
         <p id="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V8a7 7 0 1 1 14 0v2h1q2 0 2 2v8q0 2-2 2H4q-2 0-2-2v-8q0-2 2-2zm3 0h8V8a4 4 0 0 0-8 0zm3 4v5h2v-5Z" fill-rule="evenodd"/></svg>Your year stays on this device.</p>
       </form>
     </section>
     <section id="play" aria-label="Game" hidden>
       <div id="stats">
+        <span id="pips" role="img" hidden></span>
         <span id="lives" role="img" aria-label="3 lives left"><svg viewBox="0 0 24 24"><use href="#heart"/></svg><svg viewBox="0 0 24 24"><use href="#heart"/></svg><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span>
         <span>Score <b id="score">0</b></span><span>Streak <b id="streak">0</b></span>
       </div>
@@ -340,14 +366,15 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     <section id="over" hidden>
       <div id="verdict" role="status"><div id="pct"></div><div id="rank"></div></div>
       <p id="humbled"></p>
+      <p id="row" role="img" hidden></p>
       <div id="best">
         <div id="totals">
-          <span><b id="correct"></b>Correct</span><span><b id="longest"></b>Top streak</span><span><b id="personal"></b>Best score</span>
+          <span><b id="correct"></b>Correct</span><span><b id="longest"></b><i id="longword">Top streak</i></span><span><b id="personal"></b><i id="personalword">Best score</i></span>
         </div>
         <p id="last"></p>
       </div>
       <div id="acts">
-        <button id="run" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 0 6m-.5-12v6.5H10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Run it back</button>
+        <button id="run" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 0 6m-.5-12v6.5H10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="runword">Run it back</span></button>
         <div id="pair">
           <button id="share" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 13-7M5 12l13 7" stroke="currentColor" stroke-width="3"/><circle cx="5" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg>Share</button>
           <button id="redo" class="alt" type="button">Change year</button>
@@ -373,8 +400,9 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
 <dialog id="rules" aria-labelledby="heading">
   <h2 id="heading">How to play</h2>
   <p>Did it come before your birth year? Swipe left for <b>older</b> or right for <b>younger</b>. You can also tap the buttons or use the arrow keys.</p>
-  <p>Get answers right to light up the cake. Get it wrong or run out of time and the bee ages. Three misses blow up the cake.</p>
-  <p>The more you get right, the lower your unc percentage. <b>Lower is younger.</b></p>
+  <p><b>Daily:</b> the same seven things for everyone, one try, new at midnight.</p>
+  <p><b>Endless:</b> it gets faster and closer to your year. Three misses blow up the cake.</p>
+  <p>Miss and the bee ages. <b>Lower is younger.</b></p>
   <button id="resume" type="button">Got it</button>
   <button id="quit" class="alt" type="button" hidden>End run</button>
 </dialog>
@@ -399,7 +427,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
 "miss":["UNC.","My back!","That one aged me.","Take your vitamins.","You owe me a knee."],
 "slow":["Still buffering?","Hello??","Did you nod off?"],
 "dead":["Tell my larvae I love them.","I saw the light.","I was two days old."],
-"ranks":[
+"ranks":[[1,"Unborn",["You have not been born yet.","The doctor is still washing their hands.","You are a rumor."]],
 [10,"Certified baby",["Your first word was ‘skip’.","You think a DVD is a coaster.","It took {x} to stop you. Respect."]],
 [25,"Still got it",["You were cooking until {x} walked in.","One bad knee away from a grill.","You said ‘I’m still young’ a little too fast."]],
 [45,"Unc in training",["You make a noise when you stand up.","You got jumped by {x} in broad daylight.","You’ve started saying ‘back in my day’."]],
@@ -417,6 +445,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   const keep = { get(k) { try { return localStorage.getItem("unc." + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("unc." + k, v); } catch { /* private window */ } } };
 
   let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, roast = "";
+  let mode = "daily", day = 0, marks = "", age = 0, unc = 100;
   let open = false, sound = true, audio = null, drag = null;
 
   // ---- sound, all made here so there is nothing to download
@@ -436,8 +465,32 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   const uncOf = (n) => Math.max(1, Math.round(100 * Math.pow(.93, n)));
   const isOlder = (c) => c[3] < born;
   const playable = (c) => born < c[3] || born > (c[4] ?? c[3]);
+  // Day 1 is December 21, 2026, by the player's own calendar.
+  const today = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 20)) / 864e5); };
+  /** The day's seven, the same for everyone. A card from the player's own year has no answer, so the next one in line stands in. */
+  function dailyCards(cards, day, playable) {
+    const turns = Math.floor(cards.length / 7), round = Math.floor(day / turns), from = (day - round * turns) * 7;
+    let seed = round * 7919 + 1;
+    const random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const deck = [...cards];
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    return [...deck.slice(from), ...deck.slice(0, from)].filter(playable).slice(0, 7);
+  }
+  // {day, marks, streak, last}: today's answers so far, and the last day finished.
+  let book = { day: 0, marks: "", streak: 0, last: 0 };
+  try { const saved = JSON.parse(keep.get("daily")); if (saved && /^[01]{0,7}$/.test(saved.marks)) book = { day: +saved.day || 0, marks: saved.marks, streak: +saved.streak || 0, last: +saved.last || 0 }; } catch { /* start fresh */ }
+  const played = () => book.day === today() && book.marks.length === 7;
+  const squares = () => [...marks].map((m) => m === "1" ? "🟩" : "💀").join("");
+
+  // A friend's score rides after the #, which a browser never sends to a server.
+  const link = location.hash.match(/^#(daily|endless)=(\d{1,3})$/);
+  const dare = link && +link[2] <= 100 ? { mode: link[1], unc: +link[2] } : null;
+  const first = dare?.mode ?? "daily", second = first === "daily" ? "endless" : "daily";
+  addEventListener("hashchange", () => location.reload());
+
   /** Easy gaps first, then closer and closer to the player's own year. */
   function deal() {
+    if (mode === "daily") return marks.length < 7 ? left[marks.length] : null;
     if (left.length === 0) return null;
     const wantOlder = Math.random() < .5;
     const side = left.filter((c) => isOlder(c) === wantOlder);
@@ -481,6 +534,12 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     for (const s of ["start", "play", "over"]) $(s).hidden = s !== id;
     $("help").title = id === "play" ? "Pause" : "How to play";
     $("help").setAttribute("aria-label", $("help").title);
+    if (id === "start") {
+      const word = (m) => m === "endless" ? "Endless mode" : played() ? "Today’s result" : "Daily seven";
+      $("playword").textContent = first === "daily" && played() ? "Result" : "Play";
+      $("other").textContent = word(second);
+      if (dare) $("intro").innerHTML = `A friend scored <strong>${dare.unc}% unc</strong> ${dare.mode === "daily" ? "on the daily seven" : "in endless mode"}.<br>Lower wins. Beat them.`;
+    }
   }
 
   // Light the outer candles first so the bee never hides the first hit.
@@ -495,25 +554,40 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     $("streak").textContent = streak;
     $("lives").setAttribute("aria-label", `${3 - misses} ${misses === 2 ? "life" : "lives"} left`);
     [...$("lives").children].forEach((heart, i) => heart.classList.toggle("lost", i >= 3 - misses));
-    $("scene").dataset.age = misses;
-    [...$("bee").children].forEach((image, i) => image.hidden = i !== misses);
-    $("stage").setAttribute("aria-label", ["Smug bee on a cake", "Tired bee with stubble", "Old bee with a cane", "Bee ghost"][misses]);
+    const daily = mode === "daily";
+    $("lives").style.display = daily ? "none" : ""; $("pips").hidden = !daily;
+    $("pips").textContent = daily ? squares() + "⬜".repeat(7 - marks.length) : "";
+    $("pips").setAttribute("aria-label", `Card ${Math.min(marks.length + 1, 7)} of 7`);
+    // On the daily the bee may not die before the seventh card.
+    age = Math.min(misses, daily && marks.length < 7 ? 2 : 3);
+    $("scene").dataset.age = age;
+    [...$("bee").children].forEach((image, i) => image.hidden = i !== age);
+    $("stage").setAttribute("aria-label", ["Smug bee on a cake", "Tired bee with stubble", "Old bee with a cane", "Bee ghost"][age]);
     [0,9,1,8,2,7,3,6,4,5].forEach((slot, i) => lights[slot].classList.toggle("off", i >= hits));
   }
 
   function reset() {
     open = false; step = null; syncClock();
-    hits = misses = streak = bestStreak = 0;
-    $("scene").classList.remove("blown");
+    hits = misses = streak = bestStreak = 0; marks = "";
+    $("scene").classList.remove("blown", "gold");
     $("boom").width = 0;
     $("bee").classList.remove("hop");
     $("say").textContent = pick(TALK.start);
     hud();
   }
 
-  function begin() {
-    reset();
+  function begin(kind) {
+    mode = kind; reset();
     left = CARDS.filter(playable);
+    if (mode === "daily") {
+      day = today();
+      if (book.day !== day) book = { ...book, day, marks: "" };
+      left = dailyCards(CARDS, day, playable);
+      // Pick up where a closed tab left off, so a refresh is not a second try.
+      for (const m of book.marks) { marks += m; if (m === "1") { hits++; streak++; bestStreak = Math.max(bestStreak, streak); } else { misses++; streak = 0; } }
+      hud();
+      if (marks.length === 7) { if (misses >= 3) $("scene").classList.add("blown"); return finish(); }
+    }
     $("say").textContent = $("chill").checked ? "Take your time." : "Don’t blink.";
     $("fuse").hidden = $("chill").checked;
     show("play");
@@ -534,7 +608,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     if ($("chill").checked) return;
     const bar = $("fuse").firstElementChild;
     bar.style.transform = ""; $("fuse").classList.remove("urgent");
-    wait(Math.max(1700, 3600 - hits * 80), () => answer(null), (part) => {
+    wait(Math.max(1700, 3600 - (mode === "daily" ? marks.length * 200 : hits * 80)), () => answer(null), (part) => {
       bar.style.transform = `scaleX(${part})`;
       $("fuse").classList.toggle("urgent", part < .3);
     });
@@ -545,6 +619,13 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
     if (!open || paused()) return;
     open = false;
     const truth = isOlder(card), right = older === truth, gap = Math.abs(card[3] - born);
+    marks += right ? "1" : "0";
+    if (mode === "daily") {
+      book.marks = marks;
+      if (marks.length === 7) { book.streak = book.last === day - 1 ? book.streak + 1 : 1; book.last = day; }
+      keep.set("daily", JSON.stringify(book));
+    }
+    const fatal = !right && mode === "endless" && misses === 2 || mode === "daily" && marks.length === 7 && misses + !right >= 3;
     const mark = right ? "✓" : older === null ? "Time!" : "✕";
     $("reveal").className = right ? "right" : "wrong";
     $("reveal").textContent = `${mark}  ${card[3]} · ${gap} year${gap === 1 ? "" : "s"} ${truth ? "older" : "younger"}`;
@@ -556,12 +637,12 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
       $("bee").classList.add("hop");
     } else {
       misses++; streak = 0;
-      $("say").textContent = pick(misses === 3 ? TALK.dead : older === null ? TALK.slow : TALK.miss);
+      $("say").textContent = pick(fatal ? TALK.dead : older === null ? TALK.slow : TALK.miss);
       beep(240, 60, .38, "triangle", .2);
       $("deck").classList.add("shake");
     }
     hud();
-    if (misses === 3) wait(750, explode);
+    if (fatal) wait(right ? 950 : 750, explode);
     else wait(right ? 950 : 1450, next);
   }
   $("bee").onanimationend = () => $("bee").classList.remove("hop");
@@ -595,19 +676,41 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   }
   function finish() {
     open = false;
-    const unc = uncOf(hits), best = Math.min(unc, Number(keep.get("best")) || 101);
-    keep.set("best", best);
+    const daily = mode === "daily";
+    unc = daily ? Math.round(misses / 7 * 100) : uncOf(hits);
     const [,rank,lines] = TALK.ranks.find(([under]) => unc < under);
-    roast = pick(lines.filter(l => card || !l.includes("{x}"))).replace("{x}", card?.[0]);
+    // The daily's line never names a card: it would spoil it for a friend.
+    const safe = lines.filter(l => !l.includes("{x}"));
+    roast = daily ? safe[day % safe.length] : pick(card ? lines : safe).replace("{x}", card?.[0]);
     $("pct").textContent = unc + "%"; $("rank").textContent = rank;
     $("humbled").textContent = roast;
-    $("correct").textContent = hits; $("longest").textContent = bestStreak; $("personal").textContent = best + "%";
-    $("last").textContent = (card ? "Finished off by " + card[0] + "." : "You beat the whole deck!") + " Lower is younger.";
-    show("over"); $("run").focus({preventScroll:true});
+    $("scene").classList.toggle("gold", unc === 0);
+    if (unc === 0) $("say").textContent = "I am made of gold now.";
+    $("row").hidden = !daily; $("row").textContent = squares(); $("row").setAttribute("aria-label", `${hits} of 7 right`);
+    $("longword").textContent = daily ? "Day streak" : "Top streak";
+    $("personalword").textContent = daily ? "Until the next" : "Best score";
+    $("runword").textContent = daily ? "Endless mode" : "Run it back";
+    // After the daily the thing to do is send it, so Share is the loud button.
+    $("acts").classList.toggle("shared", daily);
+    $("run").classList.toggle("alt", daily); $("share").classList.toggle("alt", !daily);
+    if (daily) {
+      const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), hours = Math.ceil((next - now) / 36e5);
+      $("correct").textContent = hits + "/7"; $("longest").textContent = book.streak; $("personal").textContent = hours + "h";
+    } else {
+      const best = Math.min(unc, Number(keep.get("best")) || 101);
+      keep.set("best", best);
+      $("correct").textContent = hits; $("longest").textContent = bestStreak; $("personal").textContent = best + "%";
+    }
+    $("last").textContent = dare?.mode === mode
+      ? unc < dare.unc ? `You beat your friend’s ${dare.unc}%. Send it back.` : unc > dare.unc ? `Your friend got ${dare.unc}%. You’re the unc.` : `Tied with your friend at ${unc}%. Both washed.`
+      : daily ? `Daily Unc #${day}. Lower is younger.` : (card ? "Finished off by " + card[0] + "." : "You beat the whole deck!") + " Lower is younger.";
+    show("over"); $(daily ? "share" : "run").focus({preventScroll:true});
   }
 
   // Only the score and the joke go on the card. Never include the player's year.
-  const words = () => `I’m ${uncOf(hits)}% unc. ${roast} Top streak ${bestStreak}. Try it at https://birthed.app/unc/`;
+  const words = () => mode === "daily"
+    ? `Daily Unc #${day}: ${unc}% unc\n${squares()}\n${roast}\nBeat me: https://birthed.app/unc/#daily=${unc}`
+    : `I’m ${unc}% unc. ${roast}\nBeat me: https://birthed.app/unc/#endless=${unc}`;
   function draw() {
     const cv = document.createElement("canvas"), g = cv.getContext("2d");
     cv.width = 1080; cv.height = 1350;
@@ -620,16 +723,22 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
       g.strokeText(text,540,y); g.fillText(text,540,y);
     }
     if ($("title").naturalWidth) g.drawImage($("title"),320,30,440,210);
-    put(uncOf(hits) + "% UNC",444,215,"#ffdc26");
+    put(unc + "% UNC",444,215,"#ffdc26");
     put($("rank").textContent.toUpperCase(),548,92);
-    const bee = $("bee").children[misses];
+    if (unc === 0) {
+      const glow = g.createRadialGradient(540,810,40,540,810,245);
+      glow.addColorStop(0,"#fff27a"); glow.addColorStop(1,"#ffd92600");
+      g.fillStyle = glow; g.fillRect(200,560,680,500);
+    }
+    const bee = $("bee").children[age];
     if (bee.naturalHeight) {
       const w = 445 * bee.naturalWidth / bee.naturalHeight;
       g.drawImage(bee,540-w/2,586,w,445);
     }
     put(roast,1110,54);
-    put(`${hits} CORRECT   ·   ${bestStreak} TOP STREAK`,1200,52,"#ffdc26");
-    put("BIRTHED.APP/UNC",1300,47);
+    if (mode === "daily") { g.font = "68px sans-serif"; g.fillStyle = "white"; g.fillText(squares(),540,1212); }
+    else put(`${hits} CORRECT   ·   ${bestStreak} TOP STREAK`,1200,52,"#ffdc26");
+    put(mode === "daily" ? `DAILY #${day}  ·  BIRTHED.APP/UNC` : "BIRTHED.APP/UNC",1300,47);
     return cv;
   }
   $("share").onclick = async () => {
@@ -662,9 +771,9 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
       $("err").textContent = `Enter a year from 1920 to ${max}.`;
       $("year").setAttribute("aria-invalid","true"); $("year").focus(); return;
     }
-    born = y; keep.set("year", y); $("year").blur(); begin();
+    born = y; keep.set("year", y); $("year").blur(); begin(e.submitter === $("other") ? second : first);
   };
-  $("run").onclick = begin;
+  $("run").onclick = () => begin("endless");
   function home() { reset(); show("start"); $("year").focus(); $("year").select(); }
   $("redo").onclick = home;
   $("help").onclick = () => {
@@ -711,7 +820,7 @@ dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain
   };
   $("card").onlostpointercapture = resetDrag;
   $("year").value = keep.get("year") ?? "";
-  reset();
+  reset(); show("start");
 }
 </script>
 </body>

@@ -640,6 +640,22 @@ Render log does, and fixed in two commits.
   written at build and will not know a hive sealed after the deploy until
   the next one.
 
+### How unc are you, December 21, 2026
+
+A game at `/unc/`, one static file, `web/static/unc/index.html`. It touches
+nothing else on the site, no page links to it, and it carries `noindex`.
+
+- **The daily seven is the product; endless is practice.** The same seven
+  cards for everyone, one try, new at midnight by the reader's own calendar.
+  A card from the reader's own birth year has no answer, so the next one in
+  line replaces it. Adding a card to the deck reshuffles every later day.
+- **The page cannot send anything.** Its policy has no `connect-src`, so the
+  birth year stays in the browser and there is no play count. Adding one
+  changes the policy and the privacy page in the same commit.
+- **A dare is a score after the `#`** (`#daily=29`, `#endless=42`), which a
+  browser never sends to the server.
+- **Art is made elsewhere, code here.** The originals are in `design/unc`.
+
 ### Living inside the free tier, December 21, 2026
 
 Supabase stays on the free plan: 500 megabytes of database, 1 gigabyte of
