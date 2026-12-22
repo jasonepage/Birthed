@@ -45,6 +45,8 @@ const TYPES: Record<string, string> = {
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
   ".wav": "audio/wav",
   ".jpg": "image/jpeg",
   ".svg": "image/svg+xml",
@@ -442,6 +444,8 @@ export function redirectFor(
   random: () => number = Math.random,
   sealed: ReadonlyArray<SealedHive> = [],
 ): string | null {
+  // Keep the game's relative image and font URLs inside its directory.
+  if (requestPath === "/unc") return "/unc/";
   const path = requestPath.length > 1 && requestPath.endsWith("/")
     ? requestPath.slice(0, -1)
     : requestPath;

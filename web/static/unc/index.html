@@ -1,143 +1,381 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>How unc are you?</title>
-<meta name="claude:search" content="A fast phone game. Type your birth year, then swipe left if the thing on the card is older than you or right if it is younger. A cartoon bee on a birthday cake ages and insults you when you miss. Three misses and the cake explodes and you get an unc percentage. Loud flat colors, meme style.">
-<meta name="description" content="Is it older than you? Three misses and the cake explodes.">
+<title>How unc are you? · Birthed</title>
+<meta name="description" content="Older or younger than you? Beat the clock, outsmart a bee and find out how unc you are.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4d068c">
+<link rel="icon" href="bee-0.webp" type="image/webp">
 <style>
-:root { --bg: #FFD400; --ink: #141414; --paper: #FFFFFF; --red: #FF3B30; color-scheme: light; }
-* { box-sizing: border-box; min-width: 0; }
-html, body { height: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink); overflow: hidden; transition: background .15s;
-  font: 700 17px/1.3 "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
-  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-}
-h1, .big, button, #name, #pct { font-family: Impact, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 900; text-transform: uppercase; line-height: .95; }
-#app {
-  height: 100%; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-}
-#hud { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 18px; }
-#mute { background: none; border: 0; padding: 0 4px; min-width: 44px; min-height: 44px; font-size: 22px; }
-main { position: relative; display: grid; min-height: 0; }
-section { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+@font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url("fredoka.woff2") format("woff2"); }
+:root { --ink: #250d36; --gold: #ffdc26; --paper: #fffaf0; color-scheme: light; }
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
-h1 { font-size: clamp(64px, 21vw, 112px); margin: 0 0 10px; transform: rotate(-3deg); }
-p { margin: 0 0 14px; text-wrap: balance; }
-button { font-size: 26px; min-height: 60px; padding: 10px 20px; border: 4px solid var(--ink); border-radius: 16px; background: var(--ink); color: var(--paper); cursor: pointer; touch-action: manipulation; }
-button:active { transform: translateY(3px); }
-button.alt { background: var(--paper); color: var(--ink); }
-:focus-visible { outline: 4px solid var(--paper); outline-offset: 3px; }
-#year { width: 190px; font: 900 54px/1 Impact, "Avenir Next Condensed", sans-serif; text-align: center; padding: 8px; border: 4px solid var(--ink); border-radius: 16px; background: var(--paper); color: var(--ink); }
-form { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-label { font-size: 17px; }
-.small { font-size: 14px; }
-#err { min-height: 20px; margin: 0; color: #9A0000; }
+body {
+  margin: 0; color: white; font: 500 18px/1.25 Fredoka, "Avenir Next", system-ui, sans-serif;
+  background: #5a0996; overflow-x: clip; -webkit-tap-highlight-color: transparent;
+}
+#party { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; mask-image: linear-gradient(#0007,black 16%); }
+#app {
+  margin: auto; max-width: 1600px; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+  padding: max(20px, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+}
+h1,h2,p { margin: 0; }
+img { user-select: none; -webkit-user-drag: none; }
+svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
+button, input { color: var(--ink); font: inherit; }
+button, .btn, #brand, #priv, .switch, #stats, #hud { display: flex; align-items: center; }
+button, .btn {
+  --edge: #ff951b; --face: linear-gradient(#fff054, #ffca19 80%); --shine: #fff89b;
+  justify-content: center; gap: .32em; min-height: 54px; padding: 6px 14px 10px; border-radius: 20px;
+  border: 4px solid var(--ink); background: var(--face); color: var(--ink);
+  box-shadow: inset 0 4px var(--shine), inset 0 -7px var(--edge), 0 5px var(--ink), 0 9px 0 #36065b52;
+  font-weight: 700; line-height: 1; font-size: 26px; text-transform: uppercase;
+  cursor: pointer; user-select: none; touch-action: manipulation; text-decoration: none;
+  transition: transform .12s, filter .12s;
+}
+button.alt, .btn.alt { --face: linear-gradient(white, #fff8ff); --edge: #c7b4e8; --shine: white; }
+button.blue { --face: linear-gradient(#91fbff,#3bd9ff); --shine: #ccffff; --edge: #00a5e9; }
+@media (hover: hover) {
+  button:hover, .btn:hover { transform: translateY(-3px); filter: brightness(1.06); }
+}
+button:active, .btn:active, #picks button.aim { transform: translateY(4px); filter: brightness(1.08); box-shadow: inset 0 2px var(--shine), inset 0 -4px var(--edge), 0 2px var(--ink); }
+:focus-visible { outline: 3px solid #53ffed; outline-offset: 5px; }
+#hud { justify-content: space-between; gap: 12px; }
+#brand { color: white; text-decoration: none; gap: .25em; font-size: 25px; font-weight: 700; text-shadow: 0 3px var(--ink); transform: skew(-7deg); letter-spacing: .02em; }
+#brand svg { color: var(--gold); width: 1.32em; height: 1.32em; filter: drop-shadow(0 3px var(--ink)); }
+#tools { display: flex; gap: 12px; }
+#tools button {
+  width: 50px; min-height: 50px; border-radius: 50%; padding: 0 0 3px; font-size: 27px;
+  border-width: 3px; --face: linear-gradient(#a565fb, #7740d8); --edge: #50229d; --shine: #c296ff;
+  box-shadow: inset 0 2px var(--shine), inset 0 -4px var(--edge), 0 3px var(--ink); color: white;
+}
+#mute[aria-pressed="true"] .muted, #mute[aria-pressed="false"] .waves,
+body[data-view="play"] #help span, body:not([data-view="play"]) #help svg { display: none; }
+main {
+  flex: 1; display: grid; align-items: center; justify-items: center;
+  grid-template-columns: 1.1fr 1fr; gap: 5%; width: min(100%, 1220px, 152svh);
+  margin-inline: auto; padding-block: 24px max(36px, 6svh); text-align: center; min-width: 0;
+}
+section { grid-area: 1 / 1; min-width: 0; width: 100%; display: grid; justify-items: center; }
+#start { gap: clamp(18px, 3svh, 32px); }
+h1 { width: 100%; }
+h1 img { display: block; width: 100%; filter: drop-shadow(0 8px 0 #37025940); }
+#intro, #humbled { font-size: clamp(19px, 1.72vw, 25px); font-weight: 600; text-shadow: 0 2px 1px #400661; text-wrap: balance; }
+#intro strong { color: #fff16c; }
+#go { width: min(100%, 460px); display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 9px 14px; }
+#go label { font-size: 18px; font-weight: 600; }
+#go label[for=year] { text-align: left; padding-left: 5px; }
+.switch { gap: 9px; cursor: pointer; justify-self: end; min-height: 36px; padding-right: 4px; }
+#chill {
+  appearance: none; margin: 0; border-radius: 20px; border: 3px solid var(--ink); background: #4d2282;
+  width: 46px; padding: 2px; cursor: pointer;
+}
+#chill::before { content: ""; display: block; border-radius: 50%; width: 17px; height: 17px; background: white; transition: transform .16s; }
+#chill:checked { background: #44f3d1; }
+#chill:checked::before { transform: translateX(19px); background: var(--ink); }
+#year, #go button { width: 100%; min-width: 0; height: 82px; font-size: 38px; }
+#year {
+  padding: 0; font-size: 42px; text-align: center; font-weight: 700; letter-spacing: .05em;
+  border: 4px solid var(--ink); border-radius: 20px; background: white;
+  box-shadow: inset 0 5px #e9dff5, 0 5px var(--ink), 0 9px 0 #36065b52;
+}
+#year::placeholder { color: #9284a2; opacity: 1; }
+#year[aria-invalid=true] { border-color: #820035; outline-color: #ff99a3; }
+#go button svg { width: .74em; }
+#err, #priv { grid-column: 1 / -1; font-weight: 500; margin-top: 13px; }
+#priv { justify-content: center; color: #f4e7ff; font-size: 15px; gap: .36em; }
+#err { font-weight: 600; color: #fff36d; }
+#err:empty, #err:not(:empty) + #priv { display: none; }
 
-#card { touch-action: none; cursor: grab; width: 100%; will-change: transform; }
-#card.in { animation: slam .22s cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes slam { from { transform: scale(2.2) rotate(9deg); opacity: 0; } }
-#emoji { font-size: clamp(84px, 24vh, 190px); line-height: 1.1; }
-#name { font-size: clamp(38px, 12vw, 68px); overflow-wrap: anywhere; }
-#sub { font-size: 17px; margin: 6px 0 0; }
-#reveal { min-height: 60px; margin: 6px 0 0; font-size: 20px; }
-#reveal b { display: block; font: 900 34px/1 Impact, "Avenir Next Condensed", sans-serif; }
+/* The bee's feet meet the flat strip of icing between the two cherries. */
+#scene { grid-area: 1 / 2; position: relative; width: min(100%, 57svh); aspect-ratio: 4 / 5; pointer-events: none; }
+#stage, #stage img, #bee { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#stage::before { content: ""; position: absolute; inset: 90% -4% -4%; background: radial-gradient(ellipse closest-side, #2f0046bf, #40055300); }
+#stage #cake { object-position: bottom; height: 55%; top: auto; }
+#bee { height: 61%; top: auto; bottom: 38%; transform-origin: bottom; animation: breathe 2.8s ease-in-out infinite; }
+#bee img { object-position: bottom; }
+#bee.hop { animation: hop .38s; }
+#candles { position: absolute; inset: 40% 15% 39%; display: flex; justify-content: space-between; }
+#candles img { position: static; width: 8%; object-position: bottom; }
+#candles img.off { visibility: hidden; }
+#say {
+  position: absolute; z-index: 1; top: 0; left: 76%; width: max-content; max-width: 42%; transform: rotate(6deg);
+  background: white; color: var(--ink); border: 4px solid; border-radius: 28px;
+  font-weight: 600; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.1; padding: .68em .85em; box-shadow: 0 4px var(--ink);
+}
+#say::after {
+  content: ""; position: absolute; left: 14%; bottom: -15px; width: 18px; height: 21px;
+  background: inherit; border: solid var(--ink); border-width: 0 4px 4px 0; transform: skew(-32deg) rotate(30deg);
+  border-bottom-right-radius: 5px;
+}
+#say:empty, .blown #cake, .blown #candles, .blown #stage::before { display: none; }
+.blown #bee { height: 79%; bottom: 10%; animation: float 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.012,.984); } }
+@keyframes float { 50% { transform: translateY(-4%); } }
+@keyframes hop { 42% { transform: translateY(-13%) rotate(-4deg); } 79% { transform: scale(1.06,.92); } }
+@keyframes shake { 25%,75% { transform: translateX(-6px) rotate(-1deg); } 50% { transform: translateX(7px) rotate(1deg); } }
+.shake { animation: shake .28s; }
+#boom { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
-#fuse { height: 14px; border: 3px solid var(--ink); border-radius: 9px; background: var(--paper); overflow: hidden; }
-#fuse i { display: block; height: 100%; background: var(--red); transform-origin: left; }
-footer { display: grid; gap: 10px; }
-#picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#picks button { white-space: nowrap; padding-inline: 6px; font-size: clamp(20px, 6.4vw, 28px); }
-#scene { position: relative; height: clamp(150px, 27vh, 250px); }
-#scene svg { height: 100%; width: 100%; overflow: visible; display: block; }
-#say { position: absolute; left: 0; top: 4px; max-width: 36%; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 7px 10px; font-size: 14px; line-height: 1.2; }
-#say:empty { display: none; }
-.s1, .s2, .s3 { display: none; }
-[data-age="1"] .s1, [data-age="2"] .s1, [data-age="2"] .s2, [data-age="3"] .s3 { display: block; }
-[data-age="3"] .alive { display: none; }
-.bob { animation: bob .5s ease-in-out infinite alternate; }
-@keyframes bob { to { transform: translateY(-7px); } }
-.wing { animation: flap .09s linear infinite alternate; transform-box: fill-box; transform-origin: bottom center; }
-@keyframes flap { to { transform: scaleX(.55); } }
-.shake { animation: shake .28s linear; }
-@keyframes shake { 20% { transform: translate(-9px, 5px) rotate(-1deg); } 45% { transform: translate(10px, -6px) rotate(1deg); } 70% { transform: translate(-6px, -4px); } }
-#boom { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#pct { font-size: clamp(110px, 37vw, 190px); }
-#humbled { font-size: 21px; }
-#over .big { font-size: 40px; margin-bottom: 8px; }
-#acts { display: grid; gap: 10px; width: 100%; }
-#run { font-size: 38px; min-height: 80px; }
-#pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#pair button { font-size: 20px; min-height: 52px; }
-dialog { border: 4px solid var(--ink); border-radius: 18px; padding: 14px; max-width: min(92vw, 420px); text-align: center; background: var(--paper); color: var(--ink); }
-dialog::backdrop { background: rgba(0, 0, 0, .7); }
-dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-select: auto; user-select: auto; }
-@media (max-height: 620px) { #scene { height: 120px; } #emoji { font-size: 70px; } #reveal { min-height: 48px; font-size: 16px; } }
+/* Cards */
+#play, #over { max-width: 500px; gap: clamp(14px, 2.3svh, 24px); }
+#stats { width: 100%; justify-content: space-between; font-size: 21px; font-weight: 600; text-shadow: 0 2px var(--ink); }
+#stats b { color: #fff462; font-size: 1.24em; }
+#lives { display: flex; gap: 4px; color: #ff457e; font-size: 34px; filter: drop-shadow(0 2px var(--ink)); }
+#lives .lost { color: #5f3290; }
+#deck { position: relative; width: 100%; }
+#card, #deck::before {
+  background: var(--paper); box-shadow: 0 5px var(--ink); border-radius: 30px; border: 4px solid var(--ink);
+}
+#deck::before { content: ""; position: absolute; inset: 0; background: #bf9aee; transform: rotate(-3deg); }
+#card {
+  display: flex; flex-direction: column; position: relative; cursor: grab; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none; color: var(--ink); overflow: hidden;
+}
+#card:active { cursor: grabbing; }
+#face {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 12px; min-height: clamp(240px, 39svh, 385px); gap: 6px;
+  background: radial-gradient(circle, white 12%, transparent 70%), radial-gradient(#f2e1ce 1.1px, transparent 1.2px) 0 0 / 12px 12px;
+}
+#emoji { line-height: 1.15; font-size: clamp(80px, 15svh, 140px); filter: drop-shadow(0 5px 0 #4e13401a); }
+#name { font-weight: 700; line-height: 1; font-size: clamp(34px, 3.7vw, 55px); overflow-wrap: anywhere; text-wrap: balance; max-width: 100%; }
+#name.long { font-size: clamp(28px, 3vw, 42px); }
+#sub { font-weight: 600; font-size: 18px; color: #6a5074; }
+#sub::first-letter { text-transform: uppercase; }
+#reveal { background: var(--ink); color: white; font-weight: 600; font-size: 22px; padding: 13px 4px 10px; }
+#reveal.right { background: #55f8b3; color: #142839; }
+#reveal.wrong { background: #ff89ad; color: var(--ink); }
+#card.in { animation: deal .25s ease-out; }
+@keyframes deal { from { transform: translateY(-15px) scale(.92) rotate(3deg); opacity: .25; } }
+#controls { width: 100%; display: grid; gap: 14px; margin-top: 6px; }
+#fuse { height: 17px; border: 3px solid var(--ink); border-radius: 12px; background: #492060; overflow: hidden; }
+#fuse i { display: block; height: 100%; background: #68ffda; box-shadow: inset 0 -3px #0002; transform-origin: left; }
+#fuse.urgent i { background: #ff668b; }
+#picks, #pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#picks button { padding-inline: 4px; min-height: 76px; font-size: clamp(22px, 2.15vw, 32px); }
+#picks svg { width: .85em; }
+#younger svg { transform: rotate(180deg); }
+
+/* Verdict */
+#verdict { transform: rotate(-4deg); }
+#pct, #rank { font-weight: 700; line-height: .98; letter-spacing: -.04em; paint-order: stroke fill; -webkit-text-stroke: .08em var(--ink); }
+#pct { font-size: clamp(110px, min(13vw, 21svh), 196px); color: var(--gold); text-shadow: 0 .045em #ef7920, 0 .08em var(--ink); }
+#rank { font-size: clamp(34px, min(4.3vw, 7svh), 58px); text-shadow: 0 .08em var(--ink); text-transform: uppercase; }
+#humbled { margin-top: .4em; }
+#best { width: 100%; font-size: 16px; text-wrap: balance; color: #f5e8ff; }
+#totals { display: grid; grid-template-columns: repeat(3,1fr); margin-bottom: 12px; color: white; font-weight: 600; }
+#totals span + span { border-left: 2px solid #fff5; }
+#totals b { display: block; color: #fff16b; font-size: 30px; }
+#acts { display: grid; width: 100%; gap: 16px; }
+#run { font-size: 32px; min-height: 74px; }
+#pair button { font-size: 21px; padding-inline: 6px; }
+dialog {
+  text-align: center; border: 4px solid var(--ink); border-radius: 28px; padding: 24px; color: var(--ink);
+  background: var(--paper); box-shadow: 0 7px var(--ink); width: min(420px, 92vw); max-height: 92svh; font-weight: 500;
+}
+dialog::backdrop { background: #190328bf; }
+dialog h2 { font-size: 36px; }
+dialog p { margin-block: 14px; text-wrap: balance; }
+dialog button, dialog .btn { width: 100%; font-size: 20px; margin-block: 14px 6px; border-radius: 15px; }
+dialog img { display: block; width: 100%; max-height: 53svh; object-fit: contain; user-select: auto; -webkit-user-select: auto; border-radius: 10px; }
+#pichint { font-size: 16px; user-select: text; overflow-wrap: anywhere; }
+@media (max-width: 1200px) {
+  #say { left: 72%; max-width: 37%; padding: .6em; }
+  #go label { font-size: 16px; }
+  #year, #go button { height: 70px; font-size: 32px; }
+  #intro { font-size: clamp(17px, 1.85vw, 22px); }
+  #pair button { font-size: 18px; }
+}
+@media (max-width: 750px), (max-aspect-ratio: 1/1) {
+  #party { mask-image: none; }
+  #app { max-width: 560px; padding: max(12px, env(safe-area-inset-top)) 5vw max(20px, env(safe-area-inset-bottom)); }
+  #tools { gap: 8px; }
+  #tools button { width: 44px; min-height: 44px; font-size: 24px; }
+  #brand { font-size: 20px; }
+  main { display: flex; flex-direction: column; justify-content: center; width: 100%; padding-block: 8px; gap: clamp(10px, 2svh, 20px); }
+  section { display: contents; }
+  #scene { order: 1; width: min(63vw, 30svh, 305px); margin-right: 8%; }
+  #say { left: 83%; top: 5%; max-width: min(31vw, 142px); font-size: clamp(14px, 3.8vw, 18px); border-radius: 18px; border-width: 3px; box-shadow: 0 3px var(--ink); }
+  #say::after { width: 13px; height: 16px; bottom: -11px; border-width: 0 3px 3px 0; }
+  #intro, #go, #controls, #best, #acts { order: 2; }
+  h1 { width: min(100%, 43svh); }
+  #intro, #humbled { font-size: clamp(15px, 4.4vw, 21px); }
+  #go { gap: 5px 10px; }
+  #year, #go button { height: clamp(55px,8svh,76px); border-radius: 16px; font-size: clamp(26px, 7.8vw, 36px); padding-inline: 2px; }
+  #go label { font-size: clamp(15px, 4.2vw, 19px); }
+  #err, #priv { font-size: 14px; }
+  #stats { font-size: 17px; }
+  #lives { font-size: 26px; gap: 2px; }
+  #face { padding-block: 10px; min-height: clamp(170px, 28svh, 310px); }
+  #emoji { font-size: min(12svh,24vw); }
+  #name { font-size: clamp(30px, 9vw, 45px); }
+  #name.long { font-size: clamp(23px, 6.7vw, 32px); }
+  #sub { font-size: 16px; }
+  #reveal { font-size: clamp(16px, 4.4vw, 21px); padding: 9px 2px; }
+  #controls { margin-top: 0; gap: 9px; }
+  #picks,#pair { gap: 9px; }
+  #picks button { min-height: clamp(58px,8svh,80px); font-size: clamp(19px,5.8vw,29px); }
+  #pct { font-size: min(32vw, 16svh); }
+  #rank { font-size: min(9vw, 5.2svh); }
+  body[data-view="over"] #scene { width: min(52vw, 23svh, 265px); }
+  #best { font-size: 14px; }
+  #totals { margin-bottom: 6px; }
+  #totals b { font-size: 24px; }
+  #acts { gap: 12px; }
+  #run { min-height: 60px; font-size: 26px; }
+  #pair button { min-height: 46px; font-size: clamp(15px,4vw,18px); }
+  @media (max-height: 700px) {
+    #app { padding-block: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+    main { gap: 9px; padding-block: 6px; }
+    #scene { width: min(25svh, 220px); }
+    #say { font-size: 13px; max-width: 34vw; }
+    #intro { font-size: 15px; }
+    #go { gap: 3px 10px; }
+    #err, #priv { margin-top: 9px; }
+    #face { min-height: 26svh; gap: 3px; }
+    #emoji { font-size: 10svh; }
+    body[data-view="over"] #scene { width: 18svh; }
+    #run { min-height: 52px; }
+  }
+}
+@media (min-width: 751px) and (min-aspect-ratio: 1/1) and (max-height: 620px) {
+  #app { padding-block: 9px 16px; }
+  main { padding-block: 10px; width: min(100%, 940px); }
+  #start, #play, #over { gap: 10px; }
+  h1 { width: min(95%, 65svh); }
+  #go { gap: 2px 12px; }
+  #year, #go button, #picks button, #run { font-size: 24px; height: 54px; min-height: 54px; }
+  #scene { width: min(100%, 61svh); }
+  #face { min-height: 36svh; padding: 5px; gap: 2px; }
+  #name, #name.long { font-size: 25px; }
+  #emoji { font-size: 13svh; }
+  #reveal { padding: 6px; font-size: 16px; }
+  #pct { font-size: 17svh; }
+  #rank { font-size: 6svh; }
+  #humbled, #best { font-size: 16px; }
+  #totals { margin-bottom: 4px; }
+  #totals b { font-size: 22px; }
+  #controls, #acts { gap: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
+<body data-view="start">
+<picture style="display:contents"><source media="(max-aspect-ratio:1/1)" srcset="portrait.webp"><img id="party" alt="" src="party.webp" fetchpriority="high"></picture>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <path id="arrow" d="M11 3 2 12l9 9m-8-9h18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+    <g id="heart">
+      <path d="M12 21C8 18 1.5 13 1.5 7.8 1.5 2 8 .4 12 5 16 .4 22.5 2 22.5 7.8c0 5.2-6.5 10.2-10.5 13.2Z" stroke="#250d36" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M5 8q0-2 2-2" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </g>
+  </defs>
+</svg>
 <div id="app">
-  <div id="hud"><span id="streak">Birthed</span><span id="lives" role="img" aria-label=""></span><button id="mute" type="button" aria-label="Sound" aria-pressed="true">🔊</button></div>
+  <header id="hud">
+    <a id="brand" href="/" aria-label="Birthed home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0c-8 9 4 10 3 4L16 0ZM14 9h4v5h-4zM3 20v-2q0-3 3-3h20q3 0 3 3v2l-4 2-5-3-4 3-4-3-5 3zm0 3 4 2 5-3 4 3 4-3 5 3 4-2v4H3zM1 28h30v2H1z"/></svg>
+      BIRTHED
+    </a>
+    <div id="tools">
+      <button id="mute" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 9h4l5-5h1v16h-1l-5-5H2Z"/>
+          <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none">
+            <path class="waves" d="M15.5 8a6 6 0 0 1 0 8M19 4.5a11 11 0 0 1 0 15"/>
+            <path class="muted" d="m16 9 6 6m0-6-6 6"/>
+          </g>
+        </svg>
+      </button>
+      <button id="help" type="button" aria-label="How to play" title="How to play">
+        <span aria-hidden="true">?</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+      </button>
+    </div>
+  </header>
   <main>
     <section id="start">
-      <h1>How unc are you?</h1>
-      <p>Is it older than you? Left for older, right for younger. Three misses and the cake explodes.</p>
+      <h1><img id="title" src="title.webp" alt="How unc are you?" width="1280" height="611" style="height:auto" fetchpriority="high"></h1>
+      <p id="intro">Guess what’s older or younger than you.<br><strong>Three misses</strong> and the cake explodes!</p>
       <form id="go" novalidate>
-        <label for="year">Year you were born</label>
-        <input id="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="2004" aria-describedby="err priv">
+        <label for="year">Your birth year</label>
+        <label class="switch">No timer <input id="chill" type="checkbox" role="switch"></label>
+        <input id="year" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="4" placeholder="YYYY" aria-describedby="err priv" required>
+        <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4Q3 0 7 2l14 8q3 2 0 4L7 22q-4 2-4-2Z"/></svg>Play</button>
         <p id="err" role="alert"></p>
-        <button>Prove it</button>
-        <label class="small"><input id="chill" type="checkbox"> No timer</label>
-        <p id="priv" class="small">Your year stays in this browser. It is never sent anywhere.</p>
+        <p id="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V8a7 7 0 1 1 14 0v2h1q2 0 2 2v8q0 2-2 2H4q-2 0-2-2v-8q0-2 2-2zm3 0h8V8a4 4 0 0 0-8 0zm3 4v5h2v-5Z" fill-rule="evenodd"/></svg>Your year stays on this device.</p>
       </form>
     </section>
-    <section id="play" hidden>
-      <div id="card"><div id="emoji" aria-hidden="true"></div><div id="name"></div><p id="sub"></p></div>
-      <p id="reveal" aria-live="assertive"></p>
+    <section id="play" aria-label="Game" hidden>
+      <div id="stats">
+        <span id="lives" role="img" aria-label="3 lives left"><svg viewBox="0 0 24 24"><use href="#heart"/></svg><svg viewBox="0 0 24 24"><use href="#heart"/></svg><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span>
+        <span>Score <b id="score">0</b></span><span>Streak <b id="streak">0</b></span>
+      </div>
+      <div id="deck">
+        <div id="card">
+          <div id="face" aria-live="polite" aria-atomic="true"><div id="emoji" aria-hidden="true"></div><div id="name"></div><p id="sub"></p></div>
+          <p id="reveal" aria-live="assertive"></p>
+        </div>
+      </div>
+      <div id="controls">
+        <div id="fuse"><i></i></div>
+        <div id="picks">
+          <button class="blue" id="older" type="button" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>Older</button>
+          <button id="younger" type="button" aria-keyshortcuts="ArrowRight">Younger<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
     </section>
     <section id="over" hidden>
-      <div id="pct"></div><div class="big" id="rank"></div><p id="humbled"></p><p id="best" class="small"></p>
-      <div id="acts"><button id="run" type="button">Run it back</button><div id="pair"><button id="share" class="alt" type="button">Share</button><button id="redo" class="alt" type="button">Change year</button></div></div>
+      <div id="verdict" role="status"><div id="pct"></div><div id="rank"></div></div>
+      <p id="humbled"></p>
+      <div id="best">
+        <div id="totals">
+          <span><b id="correct"></b>Correct</span><span><b id="longest"></b>Top streak</span><span><b id="personal"></b>Best score</span>
+        </div>
+        <p id="last"></p>
+      </div>
+      <div id="acts">
+        <button id="run" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 0 6m-.5-12v6.5H10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Run it back</button>
+        <div id="pair">
+          <button id="share" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 13-7M5 12l13 7" stroke="currentColor" stroke-width="3"/><circle cx="5" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg>Share</button>
+          <button id="redo" class="alt" type="button">Change year</button>
+        </div>
+      </div>
     </section>
-  </main>
-  <footer>
     <div id="scene" data-age="0">
       <div id="say" aria-live="polite"></div>
-      <svg viewBox="0 0 400 250" role="img" aria-label="A bee standing on a birthday cake">
-        <g id="cake" stroke="#141414" stroke-width="6" stroke-linejoin="round">
-          <ellipse cx="225" cy="238" rx="150" ry="11" fill="#fff"/>
-          <path d="M95 178h260v46q0 12-12 12H107q-12 0-12-12z" fill="#8A4B22"/>
-          <path d="M95 206h260" stroke="#FFF1D6" stroke-width="10"/>
-          <path d="M89 178q0-20 20-20h232q20 0 20 20v8q0 13-13 13t-13-13q0 27-15 27t-15-27q0 14-14 14t-14-14q0 36-16 36t-16-36q0 16-15 16t-15-16q0 26-15 26t-15-26q0 13-14 13t-14-13q0 22-14 22t-14-22q0 9-10 9t-10-9z" fill="#FF7BB8"/>
-          <g id="candles" stroke-width="3"></g>
-        </g>
-        <g id="bee" stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-          <g class="alive"><g class="bob">
-            <g fill="#fff"><ellipse class="wing" cx="196" cy="40" rx="24" ry="40"/><ellipse class="wing" cx="250" cy="40" rx="24" ry="40"/></g>
-            <path d="M192 142v18m-10 0h11M256 142v18m0 0h11" fill="none"/>
-            <rect x="158" y="56" width="132" height="92" rx="46" fill="#FFC400"/>
-            <path d="M249 57q14 45 0 90M274 68q9 34 0 68" fill="none" stroke-width="13"/>
-            <path d="M184 59q-4-26-22-27M208 56q0-24 14-31" fill="none"/>
-            <g id="eyes"><circle cx="180" cy="90" r="22" fill="#fff"/><circle cx="221" cy="90" r="25" fill="#fff"/></g>
-            <g id="pupils" stroke="none" fill="#141414"><circle cx="184" cy="95" r="8"/><circle cx="214" cy="87" r="11"/></g>
-            <path class="mouth" d="M182 125q20 17 42-3l-4 14q-17 11-32 0z" fill="#FF3B30"/>
-            <g class="s1"><path d="M172 118q-5 45 28 57 36-10 34-58-15 11-31 10-17 1-31-9z" fill="#E4E4E4"/><path d="M187 132q14 9 30 0" fill="none"/><path d="M160 66l34-6M206 58l36 4" stroke="#E4E4E4" stroke-width="11"/></g>
-            <g class="s2"><path d="M158 88h-9M202 88h-3" fill="none"/><circle cx="180" cy="90" r="25" fill="#9ED8FF" fill-opacity=".45"/><circle cx="224" cy="90" r="27" fill="#9ED8FF" fill-opacity=".45"/><path d="M296 158V92q0-18 17-18 15 0 15 14" fill="none" stroke="#8A4B22" stroke-width="10"/></g>
-          </g></g>
-          <g class="s3"><path d="M176 158l-16-78 34-44h62l34 44-16 78z" fill="#8A4B22"/><path d="M225 62v50M205 80h40" fill="none" stroke="#FFC400" stroke-width="10"/><path d="M198 138h54" fill="none" stroke="#5E3012"/></g>
-        </g>
-      </svg>
+      <div id="stage" role="img" aria-label="A smug bee on a birthday cake">
+        <img id="cake" src="cake.webp" alt="" fetchpriority="high">
+        <div id="candles"></div>
+        <div id="bee">
+          <img src="bee-0.webp" alt="" fetchpriority="high">
+          <img src="bee-1.webp" alt="" fetchpriority="low" hidden>
+          <img src="bee-2.webp" alt="" fetchpriority="low" hidden>
+          <img src="bee-3.webp" alt="" fetchpriority="low" hidden>
+        </div>
+      </div>
     </div>
-    <div id="controls" hidden><div id="fuse"><i></i></div><div id="picks" style="margin-top:10px"><button id="older" type="button">← Older</button><button id="younger" type="button">Younger →</button></div></div>
-  </footer>
+  </main>
 </div>
 <canvas id="boom" aria-hidden="true"></canvas>
-<dialog id="pic"><img id="shot" alt="Your unc result card"><p class="small" id="pichint">Press and hold the picture to save it.</p><div id="pair2" style="display:grid;gap:8px"><button id="copy" type="button">Copy the trash talk</button><button id="shut" class="alt" type="button">Close</button></div></dialog>
+<dialog id="rules" aria-labelledby="heading">
+  <h2 id="heading">How to play</h2>
+  <p>Did it come before your birth year? Swipe left for <b>older</b> or right for <b>younger</b>. You can also tap the buttons or use the arrow keys.</p>
+  <p>Get answers right to light up the cake. Get it wrong or run out of time and the bee ages. Three misses blow up the cake.</p>
+  <p>The more you get right, the lower your unc percentage. <b>Lower is younger.</b></p>
+  <button id="resume" type="button">Got it</button>
+  <button id="quit" class="alt" type="button" hidden>End run</button>
+</dialog>
+<dialog id="pic" aria-label="Share your result">
+  <img id="shot" alt="Your unc result card">
+  <p id="pichint"></p>
+  <a id="save" class="btn" download="how-unc.png">Save image</a>
+  <button id="copy" class="alt" type="button">Copy the trash talk</button>
+  <button id="shut" class="alt" type="button">Close</button>
+</dialog>
 
 <!-- Every year here was checked against Wikidata on December 21, 2026.
      [name, emoji, what the year means, year, last year if sources disagree].
@@ -145,33 +383,32 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
 <script type="application/json" id="cards">
 [["Minecraft","⛏️","the game",2009,2011],["Fortnite","🔫","the game",2017],["Roblox","🧱","the game",2006],["Among Us","🚀","the game",2018],["Pac-Man","👻","the arcade game",1980],["Super Mario Bros.","🍄","the first one",1985],["Sonic the Hedgehog","🦔","the first game",1991],["The Sims","🏠","the first game",2000],["GTA V","🚁","the game",2013],["GTA San Andreas","🚲","the game",2004],["Wii Sports","🎳","the game",2006],["Angry Birds","🐦","the first game",2009],["Flappy Bird","🐤","the game",2013],["Clash of Clans","🏰","the game",2012],["Pokémon Go","📍","the game",2016],["Candy Crush","🍬","the game",2012],["Fall Guys","🫘","the game",2020],["Wordle","🟩","the game",2021],["Doom","👹","the first game",1993],["Halo","🪖","the first game",2001],["League of Legends","🧙","the game",2009],["Geometry Dash","🔺","the game",2013],["Subway Surfers","🛹","the game",2012],["Five Nights at Freddy's","🐻","the first game",2014],["Skibidi Toilet","🚽","the series",2023],["Game Boy","🎮","the original",1989],["PlayStation","🕹️","the first one",1994],["PlayStation 2","💿","the console",2000],["Xbox","❎","the first one",2001],["Wii","🎾","the console",2006],["Nintendo Switch","🎮","the first one",2017],["Nintendo 64","🕹️","the console",1996],["Atari 2600","👾","the console",1977],["iPhone","📱","the first one",2007],["iPod","🎧","the first one",2001],["iPad","📲","the first one",2010],["AirPods","🎵","the first ones",2016],["YouTube","▶️","the site",2005],["Facebook","👍","the site",2004],["Instagram","📸","the app",2010],["Snapchat","👻","the app",2011],["Twitter","🐦","the app",2006],["Discord","💬","the app",2015],["Google","🔍","the company",1998],["Wikipedia","📚","the site",2001],["ChatGPT","🤖","the chatbot",2022],["Vine","🌿","the app, rest in peace",2013],["Reddit","👽","the site",2005],["Twitch","📺","the site",2011],["Walkman","📼","the tape player",1979],["Rubik's Cube","🧊","the puzzle",1974],["Tamagotchi","🥚","the toy",1996],["Furby","🦉","the toy",1998],["Barbie","👱‍♀️","the doll",1959],["Hot Wheels","🏎️","the toy cars",1968],["Crocs","🐊","the shoes",2002],["Monster Energy","🔋","the drink",2002],["Red Bull","🐂","the drink",1987],["Happy Meal","🍟","the kids' meal",1979],["Nutella","🍫","the spread",1964],["Shrek","🧅","the first movie",2001],["Toy Story","🤠","the first movie",1995],["Finding Nemo","🐠","the movie",2003],["Titanic","🚢","the movie",1997],["Jaws","🦈","the movie",1975],["Star Wars","⚔️","the first movie",1977],["The Lion King","🦁","the cartoon movie",1994],["Frozen","⛄","the first movie",2013],["Avatar","🔵","the first blue people movie",2009],["The Matrix","🕶️","the first movie",1999],["Cars","🚗","the first movie",2006],["Minions","🍌","their own movie",2015],["Bee Movie","🐝","cinema",2007],["Jurassic Park","🦖","the first movie",1993],["SpongeBob","🧽","the show",1999],["The Simpsons","🍩","the show",1989],["Friends","☕","the show",1994],["Family Guy","🍺","the show",1999],["Breaking Bad","🧪","the show",2008],["Stranger Things","🧇","the show",2016],["Adventure Time","🗡️","the show",2010],["Phineas and Ferb","🎢","the show",2007],["Sesame Street","🍪","the show",1969],["Peppa Pig","🐷","the show",2004],["Squid Game","🦑","the first season",2021],["Bluey","🐶","the show",2018],["Never Gonna Give You Up","🕺","the song",1987],["Gangnam Style","🐴","the song",2012],["Old Town Road","🤠","the song",2018],["All Star","⭐","the Smash Mouth song",1999],["Mr. Brightside","🎸","the song",2003],["Baby","👶","the Justin Bieber song",2010],["Despacito","🎶","the song",2017],["Bohemian Rhapsody","👑","the song",1975],["...Baby One More Time","🎤","the song",1998],["All I Want for Christmas Is You","🎄","the Mariah Carey song",1994],["Smells Like Teen Spirit","🎸","the song",1991],["Hey Ya!","📷","the song",2003],["What Does the Fox Say?","🦊","the song",2013],["Nyan Cat","🌈","the video",2011],["MrBeast","💸","the person",1998],["Billie Eilish","🖤","the person",2001],["IShowSpeed","⚽","the person",2005],["Kai Cenat","🎥","the person",2001],["Drake","🦉","the person",1986],["Taylor Swift","🫶","the person",1989],["LeBron James","🏀","the person",1984],["Zendaya","🎬","the person",1996],["Travis Scott","🌵","the person",1991],["Keanu Reeves","🏍️","the person",1964],["Danny DeVito","🥚","the person",1944],["Olivia Rodrigo","💜","the person",2003],["Timothée Chalamet","🏜️","the person",1995],["Beyoncé","🐝","the person",1981],["Snoop Dogg","🐕","the person",1971],["The Rock","🪨","the person",1972],["Tom Cruise","🏃","the person",1962],["Millie Bobby Brown","🧇","the person",2004],["Rihanna","☂️","the person",1988],["Kevin Hart","😂","the person",1979]]
 </script>
-<!-- The slang. It will be dead in a year, so it all lives here. -->
 <script type="application/json" id="talk">
-{"start":["type the year. i already know.","you look like you say 'the facebook'"],
-"hit":["ok ok","lucky","who told you","not unc yet","cooking??","hm. suspicious.","chat is this real","respectfully, how"],
-"hot":["SOMEBODY STOP THIS","you are COOKING","ate that","unc status: denied"],
-"miss":["UNC.","my back hurts because of you","that one aged me","go take your vitamins","bro needs a nap"],
-"slow":["the buffering on you","hello??","did you fall asleep in the chair"],
-"dead":["tell my larvae i love them"],
+{"start":["Go on. No lying.","I can hear your knees.","Be honest, unc."],
+"hit":["Okay, okay.","Lucky guess.","Who told you?","Still got it.","Did you Google that?","Hmm. Suspicious.","Respectfully, how?"],
+"hot":["Somebody stop this!","You’re cooking!","Unc status denied.","Save some for us!"],
+"miss":["UNC.","My back!","That one aged me.","Take your vitamins.","You owe me a knee."],
+"slow":["Still buffering?","Hello??","Did you nod off?"],
+"dead":["Tell my larvae I love them.","I saw the light.","I was two days old."],
 "ranks":[
-[10,"Certified baby",["has never waited for a video to buffer","thinks a DVD is a type of coaster","needed {x} to end the run. respect."]],
-[25,"Still got it",["was cooking until {x} walked in","one bad knee away from a grill","says 'i'm still young' slightly too fast"]],
-[45,"Unc in training",["makes a noise when standing up","got jumped by {x} in broad daylight","has started saying 'they don't make em like that'"]],
-[65,"Backyard grill unc",["owns one pair of shoes just for the lawn","saw {x} and had to sit down","claps when the plane lands"]],
-[85,"Certified unc",["types with one finger and signs every text","lost a fistfight to {x}","has a favorite burner on the stove"]],
-[101,"Fossil",["{x} called. it wants you off its lawn.","was found next to a trilobite","asks the kids to turn the wifi down"]]]}
+[10,"Certified baby",["Your first word was ‘skip’.","You think a DVD is a coaster.","It took {x} to stop you. Respect."]],
+[25,"Still got it",["You were cooking until {x} walked in.","One bad knee away from a grill.","You said ‘I’m still young’ a little too fast."]],
+[45,"Unc in training",["You make a noise when you stand up.","You got jumped by {x} in broad daylight.","You’ve started saying ‘back in my day’."]],
+[65,"Backyard grill unc",["You own a pair of shoes just for the lawn.","You saw {x} and had to sit down.","You clap when the plane lands."]],
+[85,"Certified unc",["You sign every text with your name.","You lost a fistfight to {x}.","You have a favorite burner on the stove."]],
+[101,"Fossil",["You just got carbon dated by {x}.","Your baby pictures are cave paintings.","You ask the kids to turn the Wi-Fi down."]]]}
 </script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const CARDS = JSON.parse($("cards").textContent), TALK = JSON.parse($("talk").textContent);
-  const COLORS = ["#FFD400", "#FF7BB8", "#3FC1FF", "#FF8A2B", "#B6F000", "#BFA0FF"];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   // Storage can be missing or throw. The game plays the same without it.
   const keep = { get(k) { try { return localStorage.getItem("unc." + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("unc." + k, v); } catch { /* private window */ } } };
 
-  let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, humbled = "", roast = "", open = false, ends = 0, span = 0, hiddenAt = 0, color = 0, sound = true, audio = null;
+  let born = 0, left = [], card = null, hits = 0, misses = 0, streak = 0, bestStreak = 0, roast = "";
+  let open = false, sound = true, audio = null, drag = null;
 
   // ---- sound, all made here so there is nothing to download
   function beep(from, to, seconds, type = "square", volume = .12, wait = 0) {
@@ -203,151 +440,269 @@ dialog img { width: 100%; max-height: 62vh; object-fit: contain; -webkit-user-se
     return chosen;
   }
 
-  // ---- screen
-  function show(id) { for (const s of ["start", "play", "over"]) $(s).hidden = s !== id; $("controls").hidden = id !== "play"; }
-  function shake() { const a = $("app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); }
-  function candles() {
-    const n = Math.min(hits, 12);
-    $("candles").innerHTML = Array.from({ length: n }, (_, i) => {
-      const x = 106 + i * 21;
-      return `<g><rect x="${x}" y="128" width="9" height="32" fill="${COLORS[(i + 2) % 6]}"/><path d="M${x + 4.5} 106q11 12 0 19-11-7 0-19z" fill="#FFD400"/></g>`;
-    }).join("");
+
+  // A single clock drives the deadline, the reveal and the final burst.
+  // Pause stops the active phase, including when a card is between deals.
+  let frame, step, lastTime;
+  const paused = () => document.hidden || $("rules").open;
+  function syncClock() {
+    cancelAnimationFrame(frame);
+    resetDrag();
+    if (step && !paused()) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(step);
+    }
   }
+  function wait(ms, done, paint) {
+    let left = ms;
+    step = (now) => {
+      if (paused()) return;
+      left = Math.max(0, left - Math.max(0, now - lastTime));
+      lastTime = now;
+      paint?.(left / ms);
+      if (left) frame = requestAnimationFrame(step);
+      else { step = null; done(); }
+    };
+    syncClock();
+  }
+  document.addEventListener("visibilitychange", syncClock);
+
+  function show(id) {
+    document.body.dataset.view = id;
+    for (const s of ["start", "play", "over"]) $(s).hidden = s !== id;
+    $("help").title = id === "play" ? "Pause" : "How to play";
+    $("help").setAttribute("aria-label", $("help").title);
+  }
+
+  // Light the outer candles first so the bee never hides the first hit.
+  const lights = Array.from({length: 10}, () => {
+    const candle = new Image();
+    candle.src = "candle.webp"; candle.alt = ""; candle.className = "off";
+    $("candles").append(candle);
+    return candle;
+  });
   function hud() {
-    $("streak").textContent = "🔥 " + streak;
-    $("lives").textContent = "❤️".repeat(3 - misses) + "💀".repeat(misses);
-    $("lives").setAttribute("aria-label", `${3 - misses} lives left`);
+    $("score").textContent = hits;
+    $("streak").textContent = streak;
+    $("lives").setAttribute("aria-label", `${3 - misses} ${misses === 2 ? "life" : "lives"} left`);
+    [...$("lives").children].forEach((heart, i) => heart.classList.toggle("lost", i >= 3 - misses));
     $("scene").dataset.age = misses;
+    [...$("bee").children].forEach((image, i) => image.hidden = i !== misses);
+    $("stage").setAttribute("aria-label", ["Smug bee on a cake", "Tired bee with stubble", "Old bee with a cane", "Bee ghost"][misses]);
+    [0,9,1,8,2,7,3,6,4,5].forEach((slot, i) => lights[slot].classList.toggle("off", i >= hits));
+  }
+
+  function reset() {
+    open = false; step = null; syncClock();
+    hits = misses = streak = bestStreak = 0;
+    $("scene").classList.remove("blown");
+    $("boom").width = 0;
+    $("bee").classList.remove("hop");
+    $("say").textContent = pick(TALK.start);
+    hud();
   }
 
   function begin() {
-    left = CARDS.filter(playable); hits = misses = streak = bestStreak = 0; humbled = "";
-    $("cake").style.visibility = ""; $("say").textContent = "";
-    candles(); hud(); show("play"); next();
+    reset();
+    left = CARDS.filter(playable);
+    $("say").textContent = $("chill").checked ? "Take your time." : "Don’t blink.";
+    $("fuse").hidden = $("chill").checked;
+    show("play");
+    next();
   }
+
   function next() {
     card = deal();
     if (card === null) return finish();
-    document.body.style.background = COLORS[color = (color + 1) % COLORS.length];
     $("emoji").textContent = card[1]; $("name").textContent = card[0]; $("sub").textContent = card[2];
-    $("reveal").textContent = "";
-    const el = $("card"); el.style.transform = ""; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
-    span = $("chill").checked ? Infinity : Math.max(1700, 3600 - hits * 80);
-    ends = performance.now() + span; open = true;
-    beep(120, 60, .09, "sawtooth", .1);
-    requestAnimationFrame(tick);
+    $("name").classList.toggle("long", card[0].length > 15);
+    $("reveal").className = "";
+    $("reveal").textContent = "Older or younger than you?";
+    const el = $("card");
+    el.style.transform = ""; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    open = true;
+    beep(220, 110, .09, "sine", .09);
+    if ($("chill").checked) return;
+    const bar = $("fuse").firstElementChild;
+    bar.style.transform = ""; $("fuse").classList.remove("urgent");
+    wait(Math.max(1700, 3600 - hits * 80), () => answer(null), (part) => {
+      bar.style.transform = `scaleX(${part})`;
+      $("fuse").classList.toggle("urgent", part < .3);
+    });
   }
-  function tick(now) {
-    if (!open) return;
-    const part = span === Infinity ? 1 : Math.max(0, (ends - now) / span);
-    $("fuse").firstElementChild.style.transform = `scaleX(${part})`;
-    if (part === 0) return answer(null);
-    requestAnimationFrame(tick);
-  }
-  /** true for older, false for younger, null for out of time. */
+
+  // true means older, false younger, null out of time.
   function answer(older) {
-    if (!open) return;
+    if (!open || paused()) return;
     open = false;
     const truth = isOlder(card), right = older === truth, gap = Math.abs(card[3] - born);
-    const line = `<b>${card[3]}</b>${gap} year${gap === 1 ? "" : "s"} ${truth ? "older" : "younger"} than you`;
-    $("reveal").innerHTML = (right ? "✅ " : "❌ ") + line;
-    if (older !== null && !calm) $("card").style.transform = `translateX(${older ? -26 : 26}px) rotate(${older ? -5 : 5}deg)`;
+    const mark = right ? "✓" : older === null ? "Time!" : "✕";
+    $("reveal").className = right ? "right" : "wrong";
+    $("reveal").textContent = `${mark}  ${card[3]} · ${gap} year${gap === 1 ? "" : "s"} ${truth ? "older" : "younger"}`;
     if (right) {
       hits++; streak++; bestStreak = Math.max(bestStreak, streak);
       $("say").textContent = pick(streak >= 6 ? TALK.hot : TALK.hit);
-      const f = 330 * Math.pow(1.06, Math.min(streak, 24)); beep(f, f * 1.5, .1); beep(f * 1.5, f * 2, .14, "square", .12, .08);
-      candles();
+      const f = 330 * Math.pow(1.06, Math.min(streak, 20));
+      beep(f, f * 1.5, .12, "triangle"); beep(f * 1.5, f * 2, .2, "sine", .1, .08);
+      $("bee").classList.add("hop");
     } else {
-      misses++; streak = 0; humbled = card[0];
-      $("say").textContent = pick(older === null ? TALK.slow : misses === 3 ? TALK.dead : TALK.miss);
-      beep(260, 45, .5, "sawtooth", .2);
+      misses++; streak = 0;
+      $("say").textContent = pick(misses === 3 ? TALK.dead : older === null ? TALK.slow : TALK.miss);
+      beep(240, 60, .38, "triangle", .2);
+      $("deck").classList.add("shake");
     }
-    shake(); hud();
-    if (misses === 3) { setTimeout(explode, 700); setTimeout(finish, 1900); }
-    else setTimeout(next, right ? 800 : 1700);
+    hud();
+    if (misses === 3) wait(750, explode);
+    else wait(right ? 950 : 1450, next);
   }
+  $("bee").onanimationend = () => $("bee").classList.remove("hop");
+  $("deck").onanimationend = () => $("deck").classList.remove("shake");
 
   function explode() {
-    beep(90, 20, .9, "sawtooth", .35); beep(700, 30, .5, "square", .15); shake();
-    const box = $("scene").getBoundingClientRect();
-    $("cake").style.visibility = "hidden"; $("scene").dataset.age = 3;
-    if (calm) return;
-    const cv = $("boom"), g = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-    const bits = Array.from({ length: 130 }, () => ({ x: box.left + box.width * (.25 + Math.random() * .6), y: box.bottom - 40, vx: (Math.random() - .5) * 22, vy: -8 - Math.random() * 22, r: 5 + Math.random() * 17, c: pick(["#FF7BB8", "#8A4B22", "#FFF1D6", "#FF3B30", "#FFD400"]) }));
-    (function fly() {
-      g.clearRect(0, 0, cv.width, cv.height); let alive = false;
-      for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .8; if (b.y < cv.height + 30) alive = true; g.fillStyle = b.c; g.fillRect(b.x, b.y, b.r, b.r); }
-      if (alive) requestAnimationFrame(fly); else g.clearRect(0, 0, cv.width, cv.height);
-    })();
+    beep(118, 25, .65, "sawtooth", .12); beep(610, 55, .38, "triangle", .12);
+    const cake = $("cake"), box = cake.getBoundingClientRect();
+    $("scene").classList.add("blown");
+    if (calm || !cake.naturalWidth) return wait(650, finish);
+    const cv = $("boom"), g = cv.getContext("2d");
+    if (!g) return finish();
+    cv.width = innerWidth; cv.height = innerHeight;
+    const w = box.width / 8, h = box.width / 12;
+    const bits = Array.from({length: 40}, (_, i) => ({
+      x: i % 8, y: Math.floor(i / 8), spin: Math.random() * 16 - 8,
+      vx: (i % 8 - 4 + Math.random()) * 105, vy: 220 + Math.random() * 550
+    }));
+    wait(1050, finish, (part) => {
+      const t = 1 - part;
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.globalAlpha = Math.min(1, part * 5);
+      for (const b of bits) {
+        g.save();
+        g.translate(box.left + w * (b.x + .5) + b.vx * t, box.bottom - h * (4.5 - b.y) - b.vy * t + 950 * t * t);
+        g.rotate(b.spin * t);
+        g.drawImage(cake, cake.naturalWidth * b.x / 8, cake.naturalHeight * b.y / 5, cake.naturalWidth / 8, cake.naturalHeight / 5, -w / 2, -h / 2, w, h);
+        g.restore();
+      }
+    });
   }
-
-  const tierOf = (unc) => TALK.ranks.find(([under]) => unc < under), rankOf = (unc) => tierOf(unc)[1];
   function finish() {
     open = false;
-    const unc = uncOf(hits), old = Number(keep.get("best")) || 101, record = unc < old;
-    if (record) keep.set("best", unc);
-    // Beating the deck leaves nothing to blame, so only the lines without a card fit.
-    roast = pick(tierOf(unc)[2].filter((l) => humbled || !l.includes("{x}"))).replace("{x}", humbled);
-    $("pct").textContent = unc + "%"; $("rank").textContent = rankOf(unc);
+    const unc = uncOf(hits), best = Math.min(unc, Number(keep.get("best")) || 101);
+    keep.set("best", best);
+    const [,rank,lines] = TALK.ranks.find(([under]) => unc < under);
+    roast = pick(lines.filter(l => card || !l.includes("{x}"))).replace("{x}", card?.[0]);
+    $("pct").textContent = unc + "%"; $("rank").textContent = rank;
     $("humbled").textContent = roast;
-    $("best").textContent = `${misses < 3 ? "You beat the whole deck. " : `Finished off by ${humbled}. `}${hits} right, longest streak ${bestStreak}. ${record ? "New personal best." : `Your best is ${old}%.`} Lower is younger.`;
-    show("over"); $("run").focus({ preventScroll: true });
+    $("correct").textContent = hits; $("longest").textContent = bestStreak; $("personal").textContent = best + "%";
+    $("last").textContent = (card ? "Finished off by " + card[0] + "." : "You beat the whole deck!") + " Lower is younger.";
+    show("over"); $("run").focus({preventScroll:true});
   }
 
-  // ---- the share card: a score and a card name, never the year or which way it was wrong
-  const words = () => `I'm ${uncOf(hits)}% unc: "${roast}" Longest streak: ${bestStreak}. How unc are you? birthed.app`;
-  async function draw() {
-    const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 1080; cv.height = 1350;
-    const face = 'Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif';
-    const put = (text, y, size, max = 960) => { do { g.font = `900 ${size}px ${face}`; size -= 4; } while (g.measureText(text).width > max && size > 24); g.fillText(text, 540, y); };
-    g.fillStyle = document.body.style.background || "#FFD400"; g.fillRect(0, 0, 1080, 1350);
-    g.fillStyle = "#141414"; g.textAlign = "center";
-    put("HOW UNC ARE YOU?", 130, 90); put(uncOf(hits) + "% UNC", 420, 290); put(rankOf(uncOf(hits)).toUpperCase(), 530, 90);
-    const bee = document.querySelector("#scene svg").cloneNode(true);
-    const age = $("scene").dataset.age;
-    // An image has no page styles, so the ages this bee is not are taken out.
-    const on = { s1: age === "1" || age === "2", s2: age === "2", s3: age === "3", alive: age !== "3" };
-    for (const k in on) if (!on[k]) bee.querySelectorAll("." + k).forEach((e) => e.remove());
-    bee.querySelector("#cake").style.visibility = "";
-    bee.setAttribute("xmlns", "http://www.w3.org/2000/svg"); bee.setAttribute("width", 960); bee.setAttribute("height", 600);
-    const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(bee));
-    await im.decode(); g.drawImage(im, 40, 560, 960, 600);
-    put(`"${roast.toUpperCase()}"`, 1240, 64); put(`LONGEST STREAK ${bestStreak}  ·  BIRTHED.APP`, 1310, 44);
+  // Only the score and the joke go on the card. Never include the player's year.
+  const words = () => `I’m ${uncOf(hits)}% unc. ${roast} Top streak ${bestStreak}. Try it at https://birthed.app/unc/`;
+  function draw() {
+    const cv = document.createElement("canvas"), g = cv.getContext("2d");
+    cv.width = 1080; cv.height = 1350;
+    g.fillStyle = "#520a91"; g.fillRect(0,0,1080,1350);
+    if ($("party").naturalWidth) g.drawImage($("party"),0,0,1080,1350);
+    g.textAlign = "center"; g.lineJoin = "round"; g.strokeStyle = "#250d36";
+    function put(text,y,size,color = "white") {
+      do { g.font = `700 ${size}px Fredoka, sans-serif`; size -= 3; } while (g.measureText(text).width > 970 && size > 19);
+      g.lineWidth = size * .09; g.fillStyle = color;
+      g.strokeText(text,540,y); g.fillText(text,540,y);
+    }
+    if ($("title").naturalWidth) g.drawImage($("title"),320,30,440,210);
+    put(uncOf(hits) + "% UNC",444,215,"#ffdc26");
+    put($("rank").textContent.toUpperCase(),548,92);
+    const bee = $("bee").children[misses];
+    if (bee.naturalHeight) {
+      const w = 445 * bee.naturalWidth / bee.naturalHeight;
+      g.drawImage(bee,540-w/2,586,w,445);
+    }
+    put(roast,1110,54);
+    put(`${hits} CORRECT   ·   ${bestStreak} TOP STREAK`,1200,52,"#ffdc26");
+    put("BIRTHED.APP/UNC",1300,47);
     return cv;
   }
   $("share").onclick = async () => {
-    const cv = await draw(), blob = await new Promise((r) => cv.toBlob(r, "image/png"));
-    const file = new File([blob], "how-unc.png", { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: words() }); return; } catch (e) { if (e.name === "AbortError") return; }
-    }
-    $("shot").src = cv.toDataURL("image/png"); $("copy").textContent = "Copy the trash talk"; $("pic").showModal();
+    let url = "";
+    try {
+      const cv = draw();
+      url = cv.toDataURL("image/png");
+      if (navigator.canShare && navigator.share) {
+        const blob = await new Promise(resolve => cv.toBlob(resolve,"image/png"));
+        const file = new File([blob],"how-unc.png",{type:"image/png"});
+        if (navigator.canShare({files:[file]})) { await navigator.share({files:[file],text:words()}); return; }
+      }
+    } catch (err) { if (err.name === "AbortError") return; }
+    $("shot").hidden = $("save").hidden = !url;
+    if (url) $("shot").src = $("save").href = url;
+    $("pichint").textContent = url ? "Save your card or copy the challenge." : words();
+    $("copy").textContent = "Copy the trash talk"; $("pic").showModal();
   };
-  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(words()); $("copy").textContent = "Copied"; } catch { $("pichint").textContent = words(); } };
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(words()); $("copy").textContent = "Copied!"; }
+    catch { $("pichint").textContent = words(); }
+  };
   $("shut").onclick = () => $("pic").close();
 
-  // ---- input
+  $("year").oninput = () => { $("err").textContent = ""; $("year").removeAttribute("aria-invalid"); };
   $("go").onsubmit = (e) => {
     e.preventDefault();
     const y = Number($("year").value), max = new Date().getFullYear() - 5;
-    if (!/^\d{4}$/.test($("year").value) || y < 1920 || y > max) { $("err").textContent = `A year from 1920 to ${max}.`; return; }
-    $("err").textContent = ""; born = y; keep.set("year", y); $("year").blur(); begin();
+    if (!/^\d{4}$/.test($("year").value) || y < 1920 || y > max) {
+      $("err").textContent = `Enter a year from 1920 to ${max}.`;
+      $("year").setAttribute("aria-invalid","true"); $("year").focus(); return;
+    }
+    born = y; keep.set("year", y); $("year").blur(); begin();
   };
   $("run").onclick = begin;
-  $("redo").onclick = () => { $("cake").style.visibility = ""; hits = misses = streak = 0; candles(); hud(); $("streak").textContent = "Birthed"; $("lives").textContent = ""; show("start"); $("year").focus(); };
-  $("older").onclick = () => answer(true); $("younger").onclick = () => answer(false);
-  $("mute").onclick = () => { sound = !sound; $("mute").textContent = sound ? "🔊" : "🔇"; $("mute").setAttribute("aria-pressed", sound); };
-  addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") answer(true); if (e.key === "ArrowRight") answer(false); });
-  let from = null;
-  $("card").onpointerdown = (e) => { if (!open) return; from = e.clientX; $("card").classList.remove("in"); $("card").setPointerCapture(e.pointerId); };
-  $("card").onpointermove = (e) => { if (from === null || !open) return; const d = e.clientX - from; $("card").style.transform = `translateX(${d}px) rotate(${d / 14}deg)`; };
-  $("card").onpointerup = (e) => { if (from === null) return; const d = e.clientX - from; from = null; if (Math.abs(d) > 60) answer(d < 0); else if (open) $("card").style.transform = ""; };
-  $("card").onpointercancel = () => { from = null; if (open) $("card").style.transform = ""; };
-  // Leaving the tab stops the clock instead of costing a life.
-  document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = performance.now(); else if (open) { ends += performance.now() - hiddenAt; requestAnimationFrame(tick); } });
+  function home() { reset(); show("start"); $("year").focus(); $("year").select(); }
+  $("redo").onclick = home;
+  $("help").onclick = () => {
+    const playing = !$("play").hidden;
+    $("heading").textContent = playing ? "Paused" : "How to play";
+    $("resume").textContent = playing ? "Resume" : "Got it";
+    $("quit").hidden = !playing;
+    $("rules").showModal(); syncClock();
+  };
+  $("rules").onclose = syncClock;
+  $("resume").onclick = () => $("rules").close();
+  $("quit").onclick = () => { $("rules").close(); home(); };
+  $("mute").onclick = () => {
+    sound = !sound; $("mute").setAttribute("aria-pressed", sound);
+    if (sound) beep(440,660,.12,"sine");
+  };
+  $("older").onclick = () => answer(true);
+  $("younger").onclick = () => answer(false);
+  addEventListener("keydown", (e) => {
+    if (!open || paused() || e.repeat) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); answer(e.key === "ArrowLeft"); }
+  });
 
+  function resetDrag() {
+    drag = null; $("card").style.transform = "";
+    $("older").classList.remove("aim"); $("younger").classList.remove("aim");
+  }
+  $("card").onpointerdown = (e) => {
+    if (!open || !e.isPrimary || e.button !== 0) return;
+    drag = {id:e.pointerId, x:e.clientX};
+    $("card").classList.remove("in"); $("card").setPointerCapture(e.pointerId);
+  };
+  $("card").onpointermove = (e) => {
+    if (e.pointerId !== drag?.id) return;
+    const d = e.clientX - drag.x;
+    if (!calm) $("card").style.transform = `translateX(${d*.55}px) rotate(${d/17}deg)`;
+    $("older").classList.toggle("aim",d < -48); $("younger").classList.toggle("aim",d > 48);
+  };
+  $("card").onpointerup = (e) => {
+    if (e.pointerId !== drag?.id) return;
+    const d = e.clientX - drag.x;
+    resetDrag();
+    if (Math.abs(d) > 48) answer(d < 0);
+  };
+  $("card").onlostpointercapture = resetDrag;
   $("year").value = keep.get("year") ?? "";
-  $("say").textContent = pick(TALK.start);
+  reset();
 }
 </script>
 </body>
