@@ -21,12 +21,18 @@ import { run as history } from "./history.js";
 import { run as news } from "./news.js";
 import { run as pictures } from "./story-pictures.js";
 
-async function main(): Promise<void> {
-  await loadDotEnv();
-  const config = loadConfig({ needsWrite: true });
-  const db: Db = { url: config.supabaseUrl, key: config.serviceRoleKey };
-  let failed = false;
+/**
+ * Off since December 21, 2026: no story and no date is filed any more. The
+ * tick still checks and redraws the hives that were already open, so they
+ * seal the way they were promised to; the last closes at midnight Eastern
+ * ending December 23. Turning this on again brings the hive back, and
+ * LAST_HIVE in web/src/wall.ts has to come off with it.
+ */
+export const FILING = false;
 
+/** The stages that write new stories. Answers whether any of them failed. */
+async function fileStories(db: Db, userAgent: string): Promise<boolean> {
+  let failed = false;
   // The date's own history first, so a wall opens looking like the date and
   // its picks take the first tiles ahead of the feeds.
   try {
@@ -46,11 +52,21 @@ async function main(): Promise<void> {
     console.error(`wall hindsight failed: ${error instanceof Error ? error.message : error}`);
   }
   try {
-    await news(db, { userAgent: config.userAgent });
+    await news(db, { userAgent: userAgent });
   } catch (error: unknown) {
     failed = true;
     console.error(`wall news failed: ${error instanceof Error ? error.message : error}`);
   }
+  return failed;
+}
+
+async function main(): Promise<void> {
+  await loadDotEnv();
+  const config = loadConfig({ needsWrite: true });
+  const db: Db = { url: config.supabaseUrl, key: config.serviceRoleKey };
+  let failed = false;
+
+  if (FILING) failed = await fileStories(db, config.userAgent);
   try {
     await check(db);
   } catch (error: unknown) {
