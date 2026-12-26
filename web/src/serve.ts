@@ -33,6 +33,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { everyDate, monthName, slug } from "./model.js";
 import { TODAY, renderCardPage, renderHivePage, renderRecord, renderStoryPage } from "./render.js";
 import { SHARE_SCRIPT_SOURCE } from "./share-button.js";
+import { PLAN_SCRIPT_SOURCE, calendarFile, newPlanCode, planPath, planWho, renderNoPlan, renderPlan, renderPlanForm, type Plan } from "./plan.js";
 import { answerPictures, graveyard, pickSurprise, trialsFor, easternDateOf, easternMidnight, emptyWallDay, fetchWallDay, hiveDaysNav, openWallDates, LAST_BOARD, pictureRules, picturedSubjects, keptAt, replaceWall, hivePath, takingBoosts, wallKey, wallMarks, wallSection, withChecks, type Anniversary, type RecordRow, type TapBack, type WallDay } from "./wall.js";
 import { fetchSnapshotScores, liveHiveSection, type Standing } from "./hive-live.js";
 import { pickFor, pickIndexFrom, pickPath, renderPickPage, PICK_MAX } from "./pick.js";
@@ -239,6 +240,17 @@ export function securityFor(requestPath: string, now: number = Date.now()): Reco
       "Content-Security-Policy":
         `default-src 'none'; img-src 'self' ${projectBase()}; style-src 'unsafe-inline' 'self'; font-src 'self'; media-src 'self'; ` +
         `script-src ${SHARE_SCRIPT_SOURCE}; connect-src 'self'; ` +
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    };
+  }
+  // A plan: the share script and the one that deepens the days, by hash, and
+  // a request back to this origin for the same page. plan.ts.
+  if (planPath(requestPath) !== null) {
+    return {
+      ...SECURITY,
+      "Content-Security-Policy":
+        `default-src 'none'; img-src 'self'; style-src 'unsafe-inline' 'self'; font-src 'self'; ` +
+        `script-src ${SHARE_SCRIPT_SOURCE} ${PLAN_SCRIPT_SOURCE}; connect-src 'self'; ` +
         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     };
   }
@@ -981,6 +993,106 @@ async function wallRecord(token: string | null): Promise<RecordRow[] | null> {
   }
 }
 
+/** One of the plan functions. Undefined is a failure, which is not the same as the null plan_read gives for no plan. */
+async function planRpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
+  const key = process.env.SUPABASE_ANON_KEY;
+  if (!key) return undefined;
+  try {
+    const response = await fetch(`${projectBase()}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(args),
+    });
+    if (!response.ok) {
+      console.error(`${fn} answered ${response.status}`);
+      return undefined;
+    }
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    return undefined;
+  }
+}
+
+const PLAN_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Everything under /plan/. The database decides; this reads the form, asks, and draws. */
+async function handlePlan(
+  at: { code: string | null; file: boolean },
+  path: string,
+  query: string | undefined,
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
+  const method = request.method ?? "GET";
+  const headers = { "Cache-Control": "no-store", ...securityFor(path) };
+  const html = (status: number, body: string): void => {
+    response.writeHead(status, { "Content-Type": "text/html; charset=utf-8", ...headers });
+    response.end(method === "HEAD" ? undefined : body);
+  };
+  if (method !== "GET" && method !== "HEAD" && (method !== "POST" || at.file)) {
+    response.writeHead(405, { Allow: at.file ? "GET, HEAD" : "GET, HEAD, POST", ...headers }).end();
+    return;
+  }
+
+  const held = tokenFromCookie(request.headers.cookie);
+  if (method === "POST") {
+    const address = String(request.headers["x-forwarded-for"] ?? "").split(",")[0]?.trim()
+      || request.socket.remoteAddress || "unknown";
+    let form: URLSearchParams | null = null;
+    try {
+      form = new URLSearchParams(await readBody(request));
+    } catch {
+      form = null;
+    }
+    if (form === null) return html(400, renderPlanForm("bad"));
+    const allowed = underLimit(address);
+    const token = held ?? newToken();
+    const to = (location: string): void => {
+      response.writeHead(303, {
+        Location: location,
+        "Set-Cookie": `${TOKEN_COOKIE}=${token}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure`,
+        ...headers,
+      });
+      response.end();
+    };
+
+    if (at.code === null) {
+      const code = newPlanCode();
+      const title = form.get("title") ?? "";
+      const around = form.get("around") ?? "";
+      const expected = Number(form.get("expected"));
+      const word = !allowed ? "busy"
+        : !PLAN_DAY.test(around) || !Number.isInteger(expected) ? "bad"
+        : await planRpc("plan_make", { code_in: code, who_in: planWho(code, token), title_in: title, around_in: around, expected_in: expected }) ?? "failed";
+      if (word === "made") return to(`/plan/${code}/`);
+      return html(400, renderPlanForm(String(word), title));
+    }
+
+    const mine = { code_in: at.code, who_in: planWho(at.code, token) };
+    const days = form.getAll("day").filter((day) => PLAN_DAY.test(day));
+    const verb = form.get("do");
+    const word = !allowed ? "busy"
+      : verb === "answer" ? await planRpc("plan_answer", { ...mine, name_in: form.get("name") ?? "", days_in: days }) ?? "failed"
+      : verb === "settle" ? await planRpc("plan_settle", { ...mine, day_in: days[0] ?? null }) ?? "failed"
+      : verb === "remove" ? await planRpc("plan_remove", mine) ?? "failed"
+      : "bad";
+    if (word === "plan") return to("/plan/");
+    return to(`/plan/${at.code}/${word === "kept" || word === "answer" ? "" : `?said=${encodeURIComponent(String(word))}`}`);
+  }
+
+  if (at.code === null) return html(200, renderPlanForm());
+  const plan = await planRpc("plan_read", { code_in: at.code, who_in: held === null ? null : planWho(at.code, held) }) as Plan | null | undefined;
+  if (plan === undefined) return html(503, renderNoPlan(true));
+  if (plan === null || (at.file && plan.final === null)) return html(404, renderNoPlan(false));
+  if (at.file && plan.final !== null) {
+    response.writeHead(200, { ...headers, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="birthday.ics"' });
+    response.end(method === "HEAD" ? undefined : calendarFile(at.code, plan, plan.final));
+    return;
+  }
+  html(200, renderPlan(at.code, plan, new URLSearchParams(query ?? "").get("said")));
+}
+
 async function handle(
   root: string,
   request: IncomingMessage,
@@ -999,6 +1111,9 @@ async function handle(
     response.end(method === "HEAD" ? undefined : "ok");
     return;
   }
+
+  const planAt = planPath(path);
+  if (planAt !== null) return handlePlan(planAt, path, query, request, response);
 
   // POST reaches exactly one address and every other verb on every other path
   // is still refused. The allow header names the truth per path rather than

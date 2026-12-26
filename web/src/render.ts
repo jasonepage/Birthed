@@ -1242,7 +1242,7 @@ const SITELINKS = `<p class="sitelinks"><a href="/">How unc are you?</a> · <a h
  */
 export const FOOT = `<footer>
 ${SITELINKS}
-<p class="nothing">No account and no sign up, and nothing on this page loads from another company. Buzz once and one random string is kept in a cookie, so this browser gets its few buzzes a day. That is all that is kept about you.</p>
+<p class="nothing">No account and no sign up, and nothing on this page loads from another company. Buzz once and one random string is kept in a cookie, so this browser gets its few buzzes a day. That is all this page keeps about you.</p>
 ${CREDIT}
 </footer>`;
 

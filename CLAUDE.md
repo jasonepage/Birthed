@@ -682,6 +682,27 @@ A game at `/unc/`, one static file, `web/static/unc/index.html`.
   browser never sends to the server.
 - **Art is made elsewhere, code here.** The originals are in `design/unc`.
 
+### A day for somebody's birthday, December 25, 2026
+
+Jason's call, on Annie's idea: a blank calendar that shades in as a group chat
+answers. `/plan/` makes one, `/plan/<code>/` is the link. `web/src/plan.ts`
+and `supabase/migrations/20261225000000_plans.sql`.
+
+- **Built during the freeze above, on Jason's say, so it is linked from
+  nowhere** and cannot colour the December 28 verdict on the game.
+- **It narrows "no user-to-user contact".** People in one group see a count of
+  free days. There is still no message, profile, feed or following.
+- **Nobody is shown whose days are whose, the maker included.** `plan_read`
+  never returns it. The maker sees the names of who has answered.
+- **Shade is out of the people expected, not the people who have answered**,
+  so an answer only ever deepens a day.
+- **Days only, no hours, three weeks around the date.** The larger idea, a
+  When2Meet for clubs, is designed in the separate `shadein` repository.
+- **The maker is a browser, not an account.** The `bt` cookie, hashed with the
+  plan's code. Clear it and nobody can pick the day.
+- **The migration goes in before the push.** A push deploys, and without the
+  functions every plan page answers 503.
+
 ### Living inside the free tier, December 21, 2026
 
 Supabase stays on the free plan: 500 megabytes of database, 1 gigabyte of
